@@ -39,13 +39,14 @@ def repeat_case(s):
     chosen.update({k:Path(x['path']) for k,x in s['docs'].items() if k in ('delivery','script')})
     return selected_case(chosen)
 
-def new(folder,selected=None):
+def new(folder,selected=None,full=False):
     folder=Path(folder).resolve()
     require(folder.is_dir() and not folder.is_relative_to(RUN),'Select a source folder')
     files=([selected[k] for k in ('master','reference') if k in selected] if selected else sorted(p for p in folder.iterdir() if p.is_file() and not p.is_symlink() and p.suffix.lower() in VIDEO_TYPES))
     require(0<len(files)<=24,'Select a folder with 1–24 videos in its top level')
     k='ps-'+uid();d=case(k);d.mkdir(parents=True)
     state=dict(id=k,demo=folder==ROOT/'example',name='Summit / Alpine campaign' if folder==ROOT/'example' else folder.name,assets={},events=[],status='Registering',rules={},docs={},clearance=False)
+    if full:state['goal']='fullqc'
     if selected:state.update(selected=True,demo=False,name=files[0].stem)
     for p in files:
         a='V%02d'%(len(state['assets'])+1)
@@ -161,11 +162,13 @@ def act(k,args,actor='CLI'):
             return assets[params[0]]['screens'][params[1]]
         if op=='evidence':
             return public({key:val for key,val in assets[params[0]].items() if key!='trace'})
-        require(op in ('production','exchange','cutting','lineup','color','finish','vendor','standard','slap','attach_stage','conform','attach_edit','configure','qc','cleanup','package','register','inspect','compare','privacy','speech','patch','review','editor'),'Unknown action')
+        if s.get('qc_snapshot'):
+            require(op=='fullqc','Saved QC evidence only. Use fullqc brief.')
+        require(op in ('fullqc','production','exchange','cutting','lineup','color','finish','vendor','standard','slap','attach_stage','conform','attach_edit','configure','qc','cleanup','package','register','inspect','compare','privacy','speech','patch','review','editor'),'Unknown action')
         require(op not in ('exchange','attach_stage','attach_edit','configure','editor') or actor=='Editor','Use the desk for editor decisions')
-        if op not in ('production','exchange','cutting','lineup','color','finish','vendor','standard','slap','attach_stage','conform','attach_edit','configure','editor','qc','cleanup','package'):require('review' not in s,'Review recorded. Create a new case.')
+        if op not in ('fullqc','production','exchange','cutting','lineup','color','finish','vendor','standard','slap','attach_stage','conform','attach_edit','configure','editor','qc','cleanup','package'):require('review' not in s,'Review recorded. Create a new case.')
         def log(label,phase):
-            ev=dict(time=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),actor=actor,operation=op,inputs=[] if op in ('exchange','attach_edit') else params[:1] if op=='configure' or (op=='production' and params[:1]==['advise']) else params if op!='review' else params[:2] if params[1:2] in (['hold'],['needs_review']) else params[:1],event=label,phase=phase,run=run.name)
+            ev=dict(time=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),actor=actor,operation=op,inputs=[] if op in ('exchange','attach_edit') else params[:1] if op in ('configure','fullqc') or (op=='production' and params[:1]==['advise']) else params if op!='review' else params[:2] if params[1:2] in (['hold'],['needs_review']) else params[:1],event=label,phase=phase,run=run.name)
             with (root/'events.jsonl').open('a') as h:h.write(json.dumps(ev)+'\n')
             s['events'].append(ev);s['status']=label if phase=='running' else 'Review recorded' if 'review' in s else 'Check failed' if phase=='error' else 'Ready'
             dump(root/'state.json',s)
@@ -179,9 +182,16 @@ def act(k,args,actor='CLI'):
         def preview(a):
             x=assets[a];p=verified(x)
             if not x['preview']:
-                qc.proxy(p,run/(a+'.webm'));(run/(a+'.webm')).replace(root/(a+'.webm'));x['preview']=True
+                out=run/(a+'.webm')
+                if s.get('goal')=='fullqc':qc.proxy(p,out,full=True)
+                else:qc.proxy(p,out)
+                out.replace(root/(a+'.webm'));x['preview']=True
         try:
-            if op=='production':
+            if op=='fullqc':
+                import fullqc
+                result=fullqc.run(s,params,run,verified,actor)
+                label='Full Video QC · '+params[0]
+            elif op=='production':
                 import production
                 result=production.run(s,params,run,verified,tick)
                 label='Production · '+params[0]

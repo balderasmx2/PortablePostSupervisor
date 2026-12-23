@@ -89,6 +89,9 @@ header{padding:12px 0}.hero{padding:18px 0}.intro p{font-size:15px}.caption,.sla
 #reviewResult:focus{outline:2px solid var(--mint)}
 #current #reviewResult a{text-decoration:underline;text-underline-offset:4px}
 #current .pending{background:#162432;padding:10px 16px;border-radius:8px}
+#task-fullqc{border-color:#47786d;background:linear-gradient(135deg,#1b3936,#13252b)}
+@media(min-width:1101px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{display:grid;grid-template-columns:48px 1fr;gap:5px 12px}.tile svg{grid-row:1/4}.tile small{margin:4px 0 0}}
+#scanProgress{height:7px;accent-color:var(--mint);width:100%;margin-top:10px}
 </style>
 <header><b><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#89ead2"/><path d="M8 15V9h7m6 0h7v6M8 21v6h7m6 0h7v-6m-15-3 4 4 7-9" stroke="#0b191e" stroke-width="2.4" fill="none"/></svg> Portable Post Supervisor</b><nav><small>● Local only</small><a id="desk" href="overview">Video dashboard ↗</a></nav></header>
 <main>
@@ -155,7 +158,7 @@ header{padding:12px 0}.hero{padding:18px 0}.intro p{font-size:15px}.caption,.sla
 <div class="bar"><small>✓ &nbsp; Perplexity Local &nbsp; / &nbsp; Review recorded</small><span class="warn">Needs human review</span></div>
 <h2 id="reviewTitle" style="overflow-wrap:anywhere">Intake report</h2><p id="coverage"></p>
 <div id="advice"></div>
-<div id="promote" hidden><select id="masterClip" aria-label="Choose a video to review"></select><button id="masterAction" class="primary">Use as master →</button></div>
+<div id="promote" hidden><select id="masterClip" aria-label="Choose a video to review"></select><button id="qcAction" class="primary">Full Video QC →</button><button id="masterAction">Use as master →</button></div>
 <p id="masterHint" hidden>Start a separate video review with this clip. Keep the original drive connected. The inventory stays saved.</p>
 <footer class="bar"><small id="receipt"></small><a href="report">Download report ZIP ↓</a></footer>
 </section><p id="scope"></p><div id="stats"></div><div class="cols">
@@ -166,6 +169,7 @@ header{padding:12px 0}.hero{padding:18px 0}.intro p{font-size:15px}.caption,.sla
 const $=id=>document.getElementById(id)
 let state,selection,navigating=false,busy=false,last='',goal,mode='loading'
 const tasks={
+ fullqc:['Full Video QC','Find picture, cadence and audio issues. Sample titles and visual continuity.','One video','Choose a video to start a full-length local scan. Studio checks picture and sound, samples titles and asks the local vision model about continuity. Review flagged frames with Perplexity. No changes to the original.','M2 4h20v16H2Z M2 9h20 M7 4v5 M16 4v5 M8 14l3 3 5-5'],
  inventory:['Scan a folder','Find mixed frame rates, resolutions and audio formats across a shoot.','Clips or a folder','Select independent clips or a folder. Audio and notes are welcome. No master required. This checks file properties only.','M2 7V4h8l3 3h9v13H2Z M2 10h20'],
  delivery:['Check a delivery','Check a master against a spec sheet and review possible repairs.','Master + optional PDF','Choose one master. Add a searchable delivery PDF or TXT, script or subtitles. After intake open Video dashboard for decoded QC and separate repair candidates.','M5 3h14v18H5Z M8 8h8 M8 13l3 3 5-5'],
  compare:['Compare versions','Set up a side-by-side comparison of a master and a reference.','Two videos','Assign Master and Reference. Review the format comparison first, then open Video dashboard for frame checks on shots up to 600 frames.','M2 5h20v14H2Z M12 2v20 M5 9l3 3-3 3 M19 9l-3 3 3 3'],
@@ -181,10 +185,10 @@ function home(){
 }
 function choose(k){
  window.scrollTo(0,0);goal=k;mode='pick';$('home').hidden=true;$('step').hidden=false
- $('step').querySelector('.detail').textContent=k==='demo'?'No files needed · Opens the video dashboard':'Top level only · Up to 24 videos · Your previous case stays saved.'
+ $('step').querySelector('.detail').textContent=k==='fullqc'?'Keep the drive connected and this tab open. Longer clips can take several minutes.':k==='demo'?'No files needed · Opens the video dashboard':'Top level only · Up to 24 videos · Your previous case stays saved.'
  $('step').querySelector('small').textContent=k==='demo'?'Guided demo · 6 seconds at 24 fps':'01 / Choose inputs'
  $('title').textContent=tasks[k][0];$('guide').textContent=tasks[k][3]
- $('pick').textContent=k==='demo'?'Open Summit demo →':'＋ Add files & folders'
+ $('pick').textContent=k==='fullqc'?'Choose video & scan →':k==='demo'?'Open Summit demo →':'＋ Add files & folders'
 }
 for(let i=0;i<130;i++){
  const tree=document.createElementNS('http://www.w3.org/2000/svg','use')
@@ -252,7 +256,24 @@ function draft(x){
   for(const o of r.options)s.add(new Option(o[0].toUpperCase()+o.slice(1),o,false,r.role===o))
  }
 }
-$('pick').onclick=()=>goal==='demo'?work('Preparing the Summit demo…',async()=>{if(!state.demo)await action('demo');navigating=true;location.replace('overview')}):work('In the desktop window, add files or drop folders and click Review selection.',async()=>{let x=await action('production_pick');if(!x.cancelled)draft(x)})
+async function fullScan(source,id){
+ if(source==='picker'){
+  const picked=await action('pick','master')
+  if(!picked.token)return
+  id=picked.token
+ }
+ window.scrollTo(0,0)
+ $('busy').textContent='Starting local checks…'
+ const line=add($('busy'),'div',''),bar=add($('busy'),'progress','')
+ bar.max=6;bar.id='scanProgress'
+ const timer=setInterval(async()=>{try{
+  const msg=(await (await fetch('progress')).json()).message
+  if(msg){line.textContent=msg;const n=parseInt(msg);if(n)bar.value=n-1}
+ }catch{}},700)
+ try{await action('full_scan',source,id);navigating=true;location.replace('overview')}finally{clearInterval(timer)}
+}
+$('qcAction').onclick=()=>work('Opening saved video…',()=>fullScan('inventory',$('masterClip').value))
+$('pick').onclick=()=>goal==='fullqc'?work('Choose one video in the desktop window.',()=>fullScan('picker')):goal==='demo'?work('Preparing the Summit demo…',async()=>{if(!state.demo)await action('demo');navigating=true;location.replace('overview')}):work('In the desktop window, add files or drop folders and click Review selection.',async()=>{let x=await action('production_pick');if(!x.cancelled)draft(x)})
 $('cancel').onclick=()=>{draft(null);$('error').textContent=''}
 $('start').onclick=()=>work('Checking originals and preparing local previews…',async()=>{
  let timer=setInterval(async()=>{try{let r=await (await fetch('progress')).json();if(busy&&r.message)$('busy').textContent=r.message}catch{}},600)

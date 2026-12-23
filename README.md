@@ -10,6 +10,7 @@ Launch with `bash launch.sh`. Pick a task before choosing files.
 
 | Task | What to bring | What to expect |
 | --- | --- | --- |
+| Full Video QC | One video | Decode the clip, check picture and sound, sample titles and visual continuity, then send the saved evidence to Perplexity Local. |
 | Scan a folder | Independent clips or a folder | Group by frame size and average frame rate. No master or script pairing. |
 | Check a delivery | Master, optional searchable PDF or TXT | Review intake, then open Video dashboard for decoded QC and repair options. |
 | Compare versions | Master and reference | Compare formats, then use Video dashboard for frame checks on short shots. |
@@ -121,3 +122,12 @@ If a review command fails after inspection, refresh Overview and drag **Resume i
 For optional speech, the included worker can use a separate project-local Python environment under `.speech/env` with compatible PyTorch, Transformers and NumPy, plus a local Transformers-format Whisper Small checkpoint and processor at `.speech/whisper-small`. No model files or GPU runtime are distributed. If absent, the existing PortableWrap installation under ~/Projects is tried. The demo can continue with unavailable speech. Optional local vision and interview checks use the loopback endpoint documented in QC_GUIDE.md.
 
 Regression tests use `.venv-local/bin/python -EsB -m unittest discover`. For browser tests supply playwright-core and set CHROME_BIN to a Chromium executable. Run `node check_overview.cjs URL` on a completed Summit case with C01, prepared speech and the V02 comparison. Use a private working directory for test exports.
+
+
+## Full Video QC
+
+Choose **Full Video QC → Choose video & scan**. You can also start from a reviewed inventory using **Full Video QC** beside the clip selector. Keep the drive mounted through the six preparation stages. The full-length proxy is muted in the viewer. The scan can take several minutes and requires local storage.
+
+Studio measures cadence and audio levels, checks picture and sound, and samples OCR and visual continuity. Native pixel checks sample up to 64 frames. OCR uses up to 90 frames. Local vision uses six frames for clips of at least six frames, so short-lived wardrobe and anatomy changes can go undetected. Treat model output as leads only. Missing inputs, unavailable services and failed checks never clear the clip. No lip-sync verdict without a mouth region, no comparison against a reference and no delivery certification.
+
+Drag the task to Perplexity Local. The agent selects evidence groups, interprets results and records an editorial recommendation using saved data only. The dashboard updates automatically. Use the frame selectors to review leads and the audit ZIP for records. Review commands use `./go CASE_ID fullqc brief`, `fullqc inspect picture audio graphics ai` and one `fullqc review needs_review "REASON"`. For repairs start a separate delivery case with the relevant specs.

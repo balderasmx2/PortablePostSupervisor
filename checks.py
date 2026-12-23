@@ -17,8 +17,8 @@ def rules(p):
     hits=spec.extract(brief(p))
     if not hits:raise ValueError('No supported fields. Check scanned pages manually.')
     return hits
-def proxy(p,out):
-    run(FF+['-v','error','-i',p,'-map','0:v:0','-map','0:a:0?','-vf','scale=960:540:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1','-c:v','libvpx','-deadline','realtime','-cpu-used','6','-threads','4','-b:v','1900k','-c:a','libopus','-ac','2','-t','90','-fps_mode','passthrough',out])
+def proxy(p,out,full=False):
+    run(FF+['-v','error','-i',p,'-map','0:v:0','-map','0:a:0?','-vf','scale=960:540:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1','-c:v','libvpx','-deadline','realtime','-cpu-used','6','-threads','4','-b:v','1900k','-c:a','libopus','-ac','2',*([] if full else ['-t','90']),'-fps_mode','passthrough',out])
 def probe(p):
     return json.loads(run(['ffprobe','-v','error','-protocol_whitelist','file,pipe','-show_format','-show_streams','-of','json',p]).stdout)
 def meter(p):

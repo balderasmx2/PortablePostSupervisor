@@ -111,6 +111,9 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 @media(max-width:920px){#follow{max-height:none}#follow>.row{position:static}header{gap:10px}.metric{padding:10px 12px}.metric small:last-child{font-size:11px}#start{gap:6px}#viewer .row{gap:7px}}
 @media(max-width:640px){#picker{width:100%}#pairbar label{flex-basis:100%}#views figcaption{font-size:10px;padding:3px;bottom:4px;left:4px}#views figure+figure figcaption{right:4px}#start button,#start .primary{padding:7px;font-size:11px}#start{flex-wrap:wrap}#start button{flex:auto}.hero>div{min-width:0}#controls button{padding:6px 9px}.metric small:first-child{letter-spacing:0}}
 }
+[hidden]{display:none!important}
+#issues select{max-width:100%;font-size:12px}
+#views.playable figcaption{top:10px;bottom:auto}
 </style>
 <main><header><strong><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#89ead2"/><path d="M8 15V9h7m6 0h7v6M8 21v6h7m6 0h7v-6m-15-3 4 4 7-9" stroke="#0b191e" stroke-width="2.4" fill="none"/></svg> Portable Post Supervisor</strong><div id="start" class="live"><a class="primary" style="padding:12px;border-radius:7px;color:#071513;background:#88e8d0;font-weight:bold" href="production#start">＋ New workflow</a><button id="videoImport" disabled>＋ Import video</button><button id="folderImport" disabled>Import folder</button><span>Production accepts video, audio stems, specs, scripts, timelines and images.</span></div>
 <nav><a href="./">Edit desk</a><a href="report" download>Audit ZIP ↓</a><button id="print">Print / PDF</button><button id="save">Save HTML ↓</button></nav></header>
@@ -195,8 +198,9 @@ $('create').onclick=()=>startCase(false)
 const pairs=x=>x.pairs||(x.pair?{[x.pair.reference]:x.pair}:{})
 const range=fs=>{let groups=[];for(const f of fs){const last=groups.at(-1);if(last&&last[1]+1===f)last[1]=f;else groups.push([f,f])}return groups.map(([a,b])=>'F'+a+(b===a?'':'–'+b)).join(', ')}
 function seek(f){
+ if(s?.qc_snapshot)for(const v of document.querySelectorAll('video'))v.pause()
  $('seek').value=f;const i=+$('seek').value
- $('frame').textContent='F'+i
+ $('frame').textContent='F'+i+(s.qc_snapshot?' · '+(i/s.assets[version].fps).toFixed(3)+' s':'')
  for(const v of document.querySelectorAll('video'))if(v.readyState)v.currentTime=Math.min((i+.2)/Number(v.dataset.fps),v.duration-.001)
 }
 let request=0,flags=[],cursor=-1,wipe=true,position=50
@@ -224,7 +228,7 @@ function markFrames(){
  const seen=new Set()
  for(const b of flags){
   for(const f of (b.ranges.length?b.ranges:[Number(b.dataset.frame)])){
-  if(f>max||seen.has(f))continue
+  if(f>max||seen.has(f)||[...seen].some(n=>Math.abs(n-f)<max/75))continue
   seen.add(f)
   const pin=el('button','');pin.title=b.title.replace(/F[0-9]+$/,'F'+f);pin.setAttribute('aria-label',pin.title)
   pin.style.left=(100*f/max)+'%';pin.onclick=()=>{cursor=flags.indexOf(b);preview(b.dataset.ref,version,f)};$('marks').append(pin)
@@ -251,6 +255,15 @@ async function preview(left,right,f=0){
  let max=Infinity
  for(const id of ids){
   const x=s.assets[id],v=document.createElement('video'),fig=el('figure','')
+  if(s.qc_snapshot){
+   $('views').classList.add('playable')
+   v.controls=true
+   v.ontimeupdate=()=>{
+    if(!v.isConnected||v.seeking)return
+    const frame=Math.min(+$('seek').max,Math.floor(v.currentTime*x.fps))
+    $('seek').value=frame;$('frame').textContent='F'+frame+' · '+(frame/x.fps).toFixed(3)+' s'
+   }
+  }
   v.muted=true;v.dataset.fps=x.fps;v.preload='auto';v.src='proxy/'+encodeURIComponent(id)
   v.onloadedmetadata=()=>{if(v.isConnected){
    max=Math.min(max,Math.max(0,Math.ceil(v.duration*x.fps)-1))
@@ -269,7 +282,7 @@ async function preview(left,right,f=0){
 function render(){
  const x=s.assets[version],base=x.parent||version,a=s.assets[base],review=s.review,locked=!!review
  $('name').textContent=s.name;$('label').textContent=(s.demo?'TRAINING':'PROJECT')+'   /   '+s.id+'   /   '+version
- $('stamp').textContent=(base===version?'Source '+version:'Before '+base+'  →  After '+version)+' · '+x.name+' · '+s.status+(s.selected?' · '+[s.assets.V02?'Reference':'',s.docs.delivery?'Specs':'',s.docs.script?'Script':''].filter(Boolean).join(' + '):'')
+ $('stamp').textContent=(base===version?'Source '+version:'Before '+base+'  →  After '+version)+' · '+x.name+' · '+s.status+(s.selected&&!s.qc_snapshot?' · '+[s.assets.V02?'Reference':'',s.docs.delivery?'Specs':'',s.docs.script?'Script':''].filter(Boolean).join(' + '):'')
  $('decision').textContent=(review?review.id+' · ':'')+(review?.decision||'Review pending').replaceAll('_',' ').toUpperCase()+' · NO CLEARANCE'
  $('picker').replaceChildren(...Object.keys(s.assets).map(id=>new Option(id+' / '+s.assets[id].name,id,false,id===version)))
  const choices=Object.entries(s.assets).filter(([id,v])=>id===version||v.preview)
@@ -279,7 +292,8 @@ function render(){
  function metric(title,fn,hint){const m=el('div','','metric'),before=fn(a),after=fn(x);const value=el('b','');if(base!==version)value.append(el('span',(before??'—')+' → '));value.append(String(after??'—'))
  if(after!=null&&['SPEC FAILURES','CADENCE DIPS','TRUE PEAK'].includes(title))m.style.setProperty('--tone',after>(title==='TRUE PEAK'?-1:0)?'var(--gold)':'var(--teal)')
  m.append(el('small',title),value,el('small',hint));$('metrics').append(m)}
- metric('SPEC FAILURES',v=>v.checks?.length?v.checks.filter(c=>!c.ok).length:null,(x.checks?.length||0)+' fields measured')
+ if(s.qc_snapshot)metric('FRAMES SCANNED',v=>v.frames,x.fps.toFixed(3)+' fps · '+x.duration.toFixed(2)+' s')
+ else metric('SPEC FAILURES',v=>v.checks?.length?v.checks.filter(c=>!c.ok).length:null,(x.checks?.length||0)+' fields measured')
  metric('CADENCE DIPS',v=>v.dips?.length,'Near-repeat screen')
  metric('LOUDNESS',v=>v.meter?.input_i,'Integrated LUFS')
  metric('TRUE PEAK',v=>v.meter?.input_tp,'dBTP · studio limit −1')
@@ -287,9 +301,20 @@ function render(){
  function issue(title,note,ref,frame,series=[]){
   const node=el('div','','issue')
   if(ref&&s.assets[ref]?.preview&&x.preview&&Number.isInteger(frame)){const b=el('button','View F'+frame);b.dataset.frame=frame;b.dataset.ref=ref;b.title=title+' · F'+frame;node.setAttribute('data-jump','');b.ranges=series.filter((f,i)=>Number.isInteger(f)&&(!i||series[i-1]+1!==f));flags.push(b);b.onclick=()=>{cursor=flags.indexOf(b);preview(ref,version,frame);$('viewer').scrollIntoView({block:'nearest'})};node.append(b)}
-  node.append(el('b',title,'warn'),el('p',note));$('issues').append(node)
+  node.append(el('b',title,'warn'),el('p',note))
+  if(s.qc_snapshot&&series.length>1&&x.preview){
+   const pick=el('select','');pick.setAttribute('aria-label',title+' frame')
+   pick.add(new Option('Jump to a frame…',''))
+   for(const i of series)pick.add(new Option('F'+i+' · '+(i/x.fps).toFixed(3)+' s',i))
+   pick.onchange=()=>{if(pick.value){seek(+pick.value);$('viewer').scrollIntoView({block:'center'})}}
+   node.append(pick)
+  }
+  $('issues').append(node)
  }
- if(!x.checks?.length)issue('Delivery unverified','Inspect this version against the delivery sheet.')
+ const full=!!s.qc_snapshot
+ $('delivery').hidden=document.querySelector('a[href="#delivery"]').hidden=full
+ if(full)$('label').textContent='FULL VIDEO QC / '+s.id+' / V01'
+ if(!full&&!x.checks?.length)issue('Delivery unverified','Inspect this version against the delivery sheet.')
 
  for(const [id,p] of Object.entries(pairs(x)).sort((a,b)=>(b[1].red_blue_reversal?.length||0)-(a[1].red_blue_reversal?.length||0))){
   for(const [title,fs] of [['Red / blue difference',p.red_blue_reversal],['Timing exceptions',p.exceptions],['Region changes',p.regions?.map(y=>y.frame).filter(i=>!p.red_blue_reversal?.includes(i))]]){
@@ -303,23 +328,44 @@ function render(){
  const qc=$('qcList');qc.replaceChildren()
  for(const [k,v] of Object.entries(x.screens||{})){
   const rows=v.items||v.findings||[]
-  if(!rows.length&&!['unavailable','failed','review'].includes(v.status))continue
+  if(!full&&!rows.length&&!['unavailable','failed','review'].includes(v.status))continue
   const block=el('div','','issue')
   block.append(el('b',k.toUpperCase()+' · '+v.status+' · '+(v.run||''),'warn'))
-  if(!rows.length)block.append(el('p',v.reason||v.scope||'Verify manually.'))
-  for(const z of rows.slice(0,4)){
-   const loc=Number.isInteger(z.start)?'F'+z.start+(z.end>z.start?'–'+z.end:'')+' · ':''
-   block.append(el('p',loc+(z.note||'See QC evidence.')))
+  if(full&&rows.length){
+   block.append(el('p',v.scope||'Check original footage.'))
+   const points=rows.map(z=>z.start).filter(f=>Number.isInteger(f)&&f>=0&&f<x.frames)
+   issue(k.toUpperCase()+' · '+v.count+' leads',rows[0].note,version,points[0],points)
   }
-  if(rows.length>4)block.append(el('small',(rows.length-4)+' more in QC suite'))
+  if(!rows.length)block.append(el('p',v.reason||v.scope||'Verify manually.'))
+  const more=el('details','')
+  if(full&&rows.length>4)more.append(el('summary','Show '+(rows.length-4)+' more recorded leads'))
+  for(const [index,z] of rows.slice(0,full?100:4).entries()){
+   const loc=Number.isInteger(z.start)?'F'+z.start+(z.end>z.start?'–'+z.end:'')+' · ':''
+   const line=el('p',loc+(z.note||'See QC evidence.'))
+   if(full&&loc&&z.start<x.frames&&x.preview){
+    const jump=el('button','View F'+z.start)
+    jump.onclick=()=>{seek(z.start);$('viewer').scrollIntoView({block:'center'})}
+    line.prepend(jump);line.style.overflow='auto'
+   }
+   if(index>=4)more.append(line);else block.append(line)
+  }
+  if(full&&rows.length>4)block.append(more)
+  if(full&&v.count>rows.length)block.append(el('small','Showing the first '+rows.length+' of '+v.count+' leads.'))
+  if(!full&&rows.length>4)block.append(el('small',(rows.length-4)+' more in QC suite'))
   qc.append(block)
  }
  $('qcJump').hidden=$('qcPanel').hidden=!qc.children.length
  $('qcJump').textContent='QC · '+qc.children.length
  $('attention').hidden=!flags.length
  $('attention').textContent=flags.length===1?'View flag':'Next flag →'
- $('qcCount').textContent=qc.children.length+' screens to check · reported offsets'
- if(qc.children.length)issue('QC follow-up',qc.children.length+' screens need attention. See QC findings below.')
+ $('qcCount').textContent=qc.children.length+(full?' checks · indications require review':' screens to check · reported offsets')
+ if(full){
+  $('previewNote').textContent='Muted preview · Frame positions are approximate.'
+  const missing=Object.entries(x.screens).filter(([,v])=>['failed','unavailable'].includes(v.status)).map(([k])=>k)
+  if(missing.length)issue('Not verified',missing.join(', ')+'. See QC findings for limitations.')
+
+ }
+ if(!full&&qc.children.length)issue('QC follow-up',qc.children.length+' screens need attention. See QC findings below.')
  for(const e of s.events.filter(e=>e.phase==='error')){
   const retry=s.events.some(t=>t.phase==='done'&&t.operation===e.operation&&(e.operation==='review'?t.inputs?.[0]===e.inputs?.[0]:JSON.stringify(t.inputs)===JSON.stringify(e.inputs))&&t.time>e.time)
   if(!retry)issue('Case error',e.event)
@@ -333,6 +379,7 @@ function render(){
  $('drag').draggable=!$('drag').disabled
  $('drag').textContent=locked?'Review recorded':s.resume?'⠿  Resume in Perplexity ↗':'⠿  Drag to Perplexity ↗'
  $('handoff').textContent=locked?'Recorded session. Edit desk → New demo for a fresh investigation.':s.resume?'Review pending · '+s.resume+' already inspected. Drag into a new Local chat to finish without rendering again.':'Drag the button into a new Local chat and press Send. Keep this page open for results.'
+ if(full&&!locked)$('handoff').textContent='Scan saved. Drag to Local chat and press Send for an editorial report here.'
  $('fields').replaceChildren();$('from').textContent=base===version?'Baseline':base;$('to').textContent=version
  const old=new Map((a.checks||[]).map(c=>[c.field,c]))
  for(const c of x.checks||[]){
@@ -350,6 +397,19 @@ function render(){
  $('agentStatus').textContent=review?'HUMAN DECISION REQUIRED':'AWAITING REVIEW'
  $('agent').querySelector('details').hidden=!review
  if(review)document.querySelector('.grid').after($('agent'))
+ if(full){
+  $('summary').textContent='Local picture and audio screens. OCR and visual continuity use samples. No reference, script or delivery target. Confirm on the original.'
+  $('agent').querySelector('details').open=locked
+  if(locked)$('agent').querySelector('details').classList.remove('live')
+  if(locked){
+   if(s.review.unread?.length)$('summary').textContent+=' Not opened by the reviewer: '+s.review.unread.join(', ')+'.'
+   $('agentTitle').textContent='Perplexity Local · QC report'
+   document.querySelector('.hero').after($('agent'))
+   document.title='✓ Full Video QC · '+s.name
+  }
+  $('tools').hidden=$('workspaces').hidden=document.querySelector('a[href="#workspaces"]').hidden=true
+  document.querySelector('header a[href="./"]').hidden=true
+ }
  $('notes').textContent=review?review.id+' · '+review.reason:'Pending. No case recommendation recorded.'
  $('tools').replaceChildren()
  const last=Object.values(s.cutting||{}).at(-1)
@@ -363,7 +423,7 @@ function render(){
   cursor=flags.findIndex(b=>b.dataset.ref===lead[0]&&Number(b.dataset.frame)===start)
   preview(lead[0],version,start)
  }
- else preview(base,version)
+ else preview(base,version,full&&flags.length?Number(flags[0].dataset.frame):0)
 }
 $('prev').onclick=()=>seek(+$('seek').value-1)
 $('next').onclick=()=>seek(+$('seek').value+1)
@@ -381,6 +441,7 @@ $('drag').ondragstart=e=>{if(!healthy||$('drag').disabled)return e.preventDefaul
 $('print').onclick=()=>window.print()
 $('save').onclick=()=>{
  const copy=document.querySelector('main').cloneNode(true)
+ if(s.qc_snapshot&&s.review)copy.querySelector('#agent details').classList.remove('live')
  copy.querySelectorAll('button,nav,.live,#err').forEach(n=>n.remove())
  copy.querySelectorAll('a').forEach(n=>n.removeAttribute('href'))
  const file=new Blob(['<!doctype html><meta charset="utf-8"><title>Executive report</title>',document.querySelector('style').outerHTML,'<style>#events,#follow{max-height:none}</style>',copy.outerHTML],{type:'text/html'})
@@ -396,7 +457,9 @@ async function update(){
    healthy=true;$('err').textContent=''
    if(!s||t.review?.id!==s.review?.id||Object.keys(t.assets).length>Object.keys(s.assets).length)version=t.review?.id||Object.keys(t.assets).at(-1)
    s=t;if(!s.assets[version]||(!key&&!s.review&&!s.assets[version].parent))version=Object.keys(s.assets)[0]
+   const completed=key&&s.qc_snapshot&&s.review&&!$('agent').querySelector('details').open
    render();key=next
+   if(completed)$('agent').scrollIntoView({block:'start'})
   }
  }catch{healthy=false;$('err').textContent='Case changed or disconnected. Reload before continuing.';$('drag').disabled=true}
  $('videoImport').disabled=$('folderImport').disabled=!healthy||importing||s?.events.at(-1)?.phase==='running'
