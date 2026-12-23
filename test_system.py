@@ -1,0 +1,65 @@
+import unittest,supervisor as ps,checks,shutil,json,subprocess as sp,sys
+from pathlib import Path
+class Test(unittest.TestCase):
+    def test_case(self):
+        k=sp.check_output(['./go','demo'],text=True).strip()
+        print('Fixture',k,flush=True)
+        def run(*args):return ps.act(k,list(args),'Test')
+        self.assertEqual(len(ps.read(k)['rules']),12)
+        with self.assertRaises(ValueError):run('patch','V01','both')
+        src=run('inspect','V01')
+        self.assertEqual(src['dips'],list(range(12,133,12)))
+        self.assertEqual(sum(not f['ok'] for f in src['checks']),6)
+        self.assertEqual(src['repair_options']['both']['gain_db'],-13.6)
+        partial=run('patch','V01','motion')
+        self.assertEqual(sum(not v['ok'] for v in partial['checks']),4)
+        self.assertIn('patch V01 both',partial['follow_up'])
+        pending=run('review','C01','needs_review','Test incomplete pass with fixable residuals')
+        self.assertFalse(pending['recorded'])
+        self.assertNotIn('review',ps.read(k))
+        c=run('patch','V01','both')
+        self.assertEqual(c['proof']['pts_verified'],144)
+        self.assertTrue(c['rendered_now'])
+        self.assertEqual(c['proof']['pcm']['samples'],288000)
+        self.assertTrue(c['proof']['pcm']['match'])
+        reused=run('patch','V01','both')
+        self.assertFalse(reused['rendered_now'])
+        self.assertEqual(reused['sha'],c['sha'])
+        from unittest.mock import patch
+        with patch('checks.speech',side_effect=AssertionError('CLI must not spawn speech worker')):
+            original=ps.act(k,['speech','V01'])
+            check=ps.act(k,['speech','C02'])
+            self.assertFalse(check['inference_now'])
+            if original['mode']=='recorded_asr':
+                self.assertEqual(check['mode'],'verified_pcm')
+                self.assertEqual(original['unmatched'],check['source_asr']['unmatched'])
+            else:self.assertEqual(check['mode'],'unavailable')
+        self.assertEqual(c['dips'],[])
+        self.assertEqual(c['proof']['audio_delta_ms'],0)
+        self.assertTrue(all(x['ok'] for x in c['checks']))
+        r=run('compare','V02','C02')
+        self.assertEqual(r['red_blue_reversal'],list(range(89,98)))
+        self.assertEqual([x['frame'] for x in r['regions']],list(range(89,98)))
+        extra=run('compare','V01','C02')
+        self.assertEqual(extra['reference'],'V01')
+        self.assertEqual(extra['exceptions'],[48,49,108,109])
+        current=ps.read(k)['assets']['C02']
+        self.assertEqual(set(current['pairs']),{'V01','V02'})
+        self.assertEqual(current['pair']['reference'],'V02')
+        self.assertEqual(current['created_run'],reused['created_run'])
+        self.assertEqual(run('privacy','C02'),[])
+        self.assertEqual(ps.sha(Path('example/Summit_Master.mp4')),src['sha'])
+        with self.assertRaises(ValueError):run('review','C02','clear','Forbidden automatic approval for a candidate')
+        self.assertFalse(run('review','C02','hold','Fixture test. F89–97 need inspection before approval.')['clearance'])
+        self.assertEqual(len(ps.read(k)['review']['verified_facts']['reused_runs']),1)
+        with self.assertRaises(ValueError):run('inspect','V01')
+    def test_meter(self):
+        with self.assertRaises(ValueError):checks.meter('does-not-exist.mov')
+    def test_traversal(self):
+        with self.assertRaises(ValueError):ps.case('ps-../escape')
+    def test_conflict(self):
+        rules=checks.spec.extract(['MOV','MXF'])
+        self.assertEqual(len(rules['Wrapper']),2)
+    def test_readonly(self):
+        with self.assertRaises(ValueError):ps.verified({'path':'go','sha':'different'})
+if __name__=='__main__':unittest.main()

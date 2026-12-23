@@ -1,0 +1,224 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post Supervisor · Overview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1014;color:#f1f5f8;font:15px/1.48 system-ui,sans-serif;--teal:#80f2ce;--gold:#ffc485;--line:#29363f;--sub:#a7b9c5}
+main{max-width:1400px;margin:auto;padding:0 4vw 52px}header,nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}header,.row{justify-content:space-between}header{padding:18px 0;border-bottom:1px solid var(--line)}strong{font-size:18px;letter-spacing:-.5px}em,small,.tag{font:12px/1.5 ui-monospace,monospace;letter-spacing:.6px;color:var(--teal)}em{font-size:21px}small,p,summary{color:var(--sub)}p{margin:5px 0}a,button,select{color:inherit;background:#1c272f;border:1px solid #34444e;padding:9px 14px;border-radius:7px;text-decoration:none;cursor:pointer;font:600 13px system-ui}a:hover,button:hover,select:hover{border-color:var(--teal)}button:disabled{opacity:.55;cursor:default}.primary{background:var(--teal);color:#082720;border:0;padding:12px 20px}.hero{padding:28px 0 20px}h1,h2{margin:0;letter-spacing:-.035em}h1{font-size:clamp(28px,3vw,44px)}h2{font-size:19px}section,.metric{background:#121a20;border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}.grid,.metrics,.tools,.views{display:grid;gap:14px;margin-bottom:14px}.grid{grid-template-columns:1.65fr 1fr}.metrics,.tools{grid-template-columns:repeat(4,1fr)}.metric b{font-size:27px;display:block;margin:5px 0;letter-spacing:-1px}.views{grid-template-columns:1fr 1fr;gap:3px;margin:15px 0 10px}video{display:block;width:100%;aspect-ratio:16/9;background:black}figure{margin:0;min-width:0}figcaption{padding:6px 0;font:12px monospace;color:var(--sub)}.warn{color:var(--gold)}.good{color:var(--teal)}.issue{padding:11px 0;border-top:1px solid var(--line);margin-top:8px;font-size:14px}.issue button{float:right;padding:4px 9px;margin-left:6px;color:var(--teal)}.tools a{padding:14px;background:#121a20}.tools small{display:block;margin-top:6px}.tools{margin:14px 0 24px}section+section{margin-top:14px}.grid section{margin:0}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}td,th{padding:9px;border-bottom:1px solid var(--line)}th{color:var(--sub)}summary{cursor:pointer;padding:10px 0}input{width:100%;accent-color:var(--teal)}.scroll{overflow:auto}#err{color:var(--gold)}#notes,.issue,td,h1,p{overflow-wrap:anywhere}#events{max-height:350px;overflow:auto}#picker{max-width:100%}#decision{border:1px solid currentColor;border-radius:18px;padding:6px 13px}.spacer{margin:24px 0 10px}
+@media(max-width:920px){.grid{grid-template-columns:1fr}.metrics,.tools{grid-template-columns:1fr 1fr}.metric b{font-size:21px}section,.metric{padding:12px}nav{gap:6px}}
+@media print{body{background:white;color:#111;--sub:#334;--line:#bbb;--teal:#075849;--gold:#844000}nav,button,select,.live,.tools,#trace{display:none!important}.grid{display:block}main{padding:0}section,.metric{background:white;padding:8px}.metrics{grid-template-columns:repeat(4,1fr)}.metric b{font-size:18px}tr,.issue,.metric{break-inside:avoid}.scroll{overflow:visible}#delivery{break-before:page}#qcPanel{break-before:page}}
+@media screen{
+#jump{position:sticky;top:0;z-index:3;background:#0b1014f7;gap:4px;border-bottom:1px solid var(--line);padding:8px 0}
+#jump a{background:none;border-color:transparent;color:var(--sub);padding:7px 12px}
+#jump a:hover,#jump a[aria-current]{background:#18352f;color:var(--teal)}
+#jump a:last-child{margin-left:auto}
+section,.spacer,.grid,.hero{scroll-margin-top:78px}
+.hero{padding:17px 0}#local{margin-bottom:14px;border-color:#356c60}
+#local p{max-width:62ch}
+#follow{max-height:496px;overflow:auto}
+#follow>.row{position:sticky;top:-18px;background:#121a20;padding:7px 0;z-index:1}
+#issues .issue{overflow:auto;margin:0;padding:10px 0}
+#issues .issue p{font-size:13px}
+#issues .issue button{padding:7px 10px}
+#qcList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}
+#qcList p{font-size:13px}
+#stamp,figcaption{overflow-wrap:anywhere}
+.metric{padding:13px 17px}
+.metric b{margin:0;font-variant-numeric:tabular-nums}
+#controls{justify-content:flex-start;gap:7px;margin-top:8px}
+#controls button{padding:6px 12px}
+#controls small{margin-left:auto}
+#seek{cursor:pointer}
+#viewer{align-self:start}
+#frame{color:var(--teal);min-width:45px;text-align:center}
+#jump a[hidden],#controls[hidden]{display:none}
+#attention{background:#18352f;color:var(--teal);border-color:#30544b}
+}
+@media screen and (max-width:920px){
+header{padding:11px 0}header nav a,header button{padding:7px 9px}
+.hero{padding:12px 0}h1{font-size:26px}
+#jump a{padding:6px 8px;font-size:12px}
+#follow{max-height:none}#follow>.row{position:static}
+#qcList{grid-template-columns:1fr}
+.metrics{gap:8px}.metric{padding:9px}
+#stamp{font-size:12px}
+}
+@media screen and (min-width:650px) and (max-width:920px){
+.metrics{grid-template-columns:repeat(4,1fr)}.metric b{font-size:18px}.metric small{font-size:10px}
+}
+@media screen and (max-width:540px){
+#jump{display:grid;grid-template-columns:repeat(3,1fr)}
+#jump a{text-align:center;padding:4px 0}#jump a:last-child{margin:0}
+#decision{font-size:10px}#controls small{width:100%}
+#local button{width:100%}header nav{gap:4px}header nav a,header button{font-size:11px;padding:6px 7px}
+section,.spacer,.grid,.hero{scroll-margin-top:96px}
+}
+</style>
+<main><header><strong><em>◈</em> &nbsp; Portable / Post Supervisor</strong><nav><a href="./">Edit desk</a><a href="report" download>Audit ZIP ↓</a><button id="print">Print / PDF</button><button id="save">Save HTML ↓</button></nav></header>
+<nav id="jump" aria-label="Case sections"><a href="#case">Overview</a><a href="#follow" id="followLink">Review</a><a id="qcJump" href="#qcPanel">QC</a><a href="#delivery">Delivery</a><a href="#trace">History</a><a href="#workspaces">All tools ↓</a></nav>
+<div id="err"  role="alert"></div><div class="hero row" id="case"><div><div id="label" class="tag">LOCAL WORKSPACE</div><h1 id="name">Loading case…</h1><p id="stamp"></p></div><div id="decision" class="warn tag">NO CLEARANCE</div></div>
+<div id="metrics" class="metrics"></div>
+<div class="grid"><section id="viewer" class="live"><div class="row"><h2>Picture review</h2><select id="picker" aria-label="Version"></select></div><div class="views" id="views"></div><input type="range" id="seek" aria-label="Frame" min="0" value="0"><div class="row" id="controls"><button id="prev" aria-label="Previous frame">−1</button><b id="frame"></b><button id="next" aria-label="Next frame">+1</button><button id="attention" hidden>Next flag →</button><small>Estimated frame · muted proxies</small></div><p id="previewNote"></p></section>
+<section id="follow"><div class="row"><h2>Editor follow-up</h2><small id="count"></small></div><div id="issues"></div></section></div>
+<section class="live" id="local"><div class="row"><div><h2>Perplexity Local</h2><p id="handoff"></p></div><button class="primary" draggable="true" id="drag" disabled>⠿ &nbsp; Drag to Perplexity ↗</button></div></section>
+<section id="qcPanel"><div class="row"><h2>QC findings</h2><small id="qcCount"></small></div><div id="qcList"></div></section>
+<section id="delivery"><div class="row"><h2>Delivery checks</h2><small id="versions"></small></div><div class="scroll"><table><thead><tr><th>Field</th><th>Target</th><th id="from">Before</th><th id="to">Current</th><th>Result</th></tr></thead><tbody id="fields"></tbody></table></div><p id="proof"></p></section>
+<section><h2>Executive summary</h2><p id="summary"></p><details class="live"><summary>Recorded agent note · unverified wording</summary><p id="notes"></p></details></section>
+<h2 id="workspaces" class="spacer live">Workspaces</h2><div id="tools" class="tools"></div>
+<section id="trace"><div class="row"><h2>Execution history</h2><small>Newest first · local log</small></div><div id="events"></div></section>
+<p>For human review only. Measurements describe the recorded run. Verify source availability, sync and editorial intent before delivery.</p></main>
+<script>
+const $=id=>document.getElementById(id),el=(tag,text,cl)=>{const n=document.createElement(tag);n.textContent=text;if(cl)n.className=cl;return n}
+let s,version,key,healthy=false
+const pairs=x=>x.pairs||(x.pair?{[x.pair.reference]:x.pair}:{})
+const range=fs=>{let groups=[];for(const f of fs){const last=groups.at(-1);if(last&&last[1]+1===f)last[1]=f;else groups.push([f,f])}return groups.map(([a,b])=>'F'+a+(b===a?'':'–'+b)).join(', ')}
+function seek(f){
+ $('seek').value=f;const i=+$('seek').value
+ $('frame').textContent='F'+i
+ for(const v of document.querySelectorAll('video'))if(v.readyState)v.currentTime=Math.min((i+.2)/Number(v.dataset.fps),v.duration-.001)
+}
+let request=0,flags=[],cursor=-1
+async function preview(left,right,f=0){
+ const token=++request
+ for(const id of new Set([left,right])){
+  const x=s.assets[id]
+  if(x?.preview&&!x.fps){
+   try{const r=await fetch('rate/'+encodeURIComponent(id));if(r.ok)x.fps=(await r.json()).fps}catch{}
+  }
+ }
+ if(token!==request)return
+ const ids=[...new Set([left,right])].filter(id=>s.assets[id]?.preview&&s.assets[id].fps>0)
+ $('views').replaceChildren();$('views').style.gridTemplateColumns=ids.length===2?'1fr 1fr':'1fr'
+ let max=Infinity
+ for(const id of ids){
+  const x=s.assets[id],v=document.createElement('video'),fig=el('figure','')
+  v.muted=true;v.dataset.fps=x.fps;v.preload='auto';v.src='proxy/'+encodeURIComponent(id)
+  v.onloadedmetadata=()=>{if(v.isConnected){$('seek').max=Math.min(+$('seek').max,Math.max(0,Math.ceil(v.duration*x.fps)-1));seek($('seek').value)}}
+  v.onerror=()=>{if(v.isConnected)$('previewNote').textContent='Proxy unavailable. Review original media.'}
+  fig.append(v,el('figcaption',id+' / '+x.name));$('views').append(fig);if(x.frames)max=Math.min(max,x.frames-1)
+ }
+ $('controls').hidden=!ids.length
+ $('seek').hidden=!ids.length;$('seek').max=ids.length?max:0;seek(f)
+ $('previewNote').textContent=ids.length<2&&left!==right?'Comparison incomplete. Check proxy availability and frame rate.':!ids.length?'No inspected proxy yet. Open the desk or start a Local investigation.':f>max?'Frame outside proxy. Inspect the original.':'Confirm on the original at full resolution.'
+}
+function render(){
+ const x=s.assets[version],base=x.parent||version,a=s.assets[base],review=s.review,locked=!!review
+ $('name').textContent=s.name;$('label').textContent=(s.demo?'TRAINING':'PROJECT')+'   /   '+s.id+'   /   '+version
+ $('stamp').textContent=(base===version?'Source '+version:'Before '+base+'  →  After '+version)+' · '+x.name+' · '+s.status
+ $('decision').textContent=(review?.decision||'Review pending').replaceAll('_',' ').toUpperCase()+' · NO CLEARANCE'
+ $('picker').replaceChildren(...Object.keys(s.assets).map(id=>new Option(id+' / '+s.assets[id].name,id,false,id===version)))
+ $('metrics').replaceChildren()
+ function metric(title,fn,hint){const m=el('div','','metric'),before=fn(a),after=fn(x);m.append(el('small',title),el('b',(base===version?'':(before??'—')+' → ')+(after??'—')),el('small',hint));$('metrics').append(m)}
+ metric('SPEC FAILURES',v=>v.checks?.length?v.checks.filter(c=>!c.ok).length:null,(x.checks?.length||0)+' fields measured')
+ metric('CADENCE DIPS',v=>v.dips?.length,'Near-repeat screen')
+ metric('LOUDNESS',v=>v.meter?.input_i,'Integrated LUFS')
+ metric('TRUE PEAK',v=>v.meter?.input_tp,'dBTP · studio limit −1')
+ flags=[];cursor=-1;$('issues').replaceChildren()
+ function issue(title,note,ref,frame){
+  const node=el('div','','issue')
+  if(ref&&s.assets[ref]?.preview&&x.preview&&Number.isInteger(frame)){const b=el('button','View F'+frame);flags.push(b);b.onclick=()=>{cursor=flags.indexOf(b);preview(ref,version,frame);$('viewer').scrollIntoView({block:'nearest'})};node.append(b)}
+  node.append(el('b',title,'warn'),el('p',note));$('issues').append(node)
+ }
+ if(!x.checks?.length)issue('Delivery unverified','Inspect this version against the delivery sheet.')
+ for(const flag of x.flags||[])issue(flag.title,flag.note,base,flag.frames?.[0])
+ for(const [id,p] of Object.entries(pairs(x))){
+  for(const [title,fs] of [['Red / blue difference',p.red_blue_reversal],['Timing exceptions',p.exceptions],['Region changes',p.regions?.map(y=>y.frame).filter(i=>!p.red_blue_reversal?.includes(i))]]){
+   if(fs?.length)issue(title+' vs '+id,range(fs)+' · Check against the reference. '+(p.comparison_run||''),id,fs[0])
+  }
+ }
+ const voice=x.speech||a.speech
+ if(voice?.unmatched?.length)issue('Unmatched voice-over script · '+(x.speech?version:base),voice.unmatched.join(' / ')+' · Listen to confirm. '+(voice.run||''))
+ else if(s.docs.script&&!voice)issue('Script check pending','Verify dialogue against the registered script.')
+ const qc=$('qcList');qc.replaceChildren()
+ for(const [k,v] of Object.entries(x.screens||{})){
+  const rows=v.items||v.findings||[]
+  if(!rows.length&&!['unavailable','failed','review'].includes(v.status))continue
+  const block=el('div','','issue')
+  block.append(el('b',k.toUpperCase()+' · '+v.status+' · '+(v.run||''),'warn'))
+  if(!rows.length)block.append(el('p',v.reason||v.scope||'Verify manually.'))
+  for(const z of rows.slice(0,4)){
+   const loc=Number.isInteger(z.start)?'F'+z.start+(z.end>z.start?'–'+z.end:'')+' · ':''
+   block.append(el('p',loc+(z.note||'See QC evidence.')))
+  }
+  if(rows.length>4)block.append(el('small',(rows.length-4)+' more in QC suite'))
+  qc.append(block)
+ }
+ $('qcJump').hidden=$('qcPanel').hidden=!qc.children.length
+ $('qcJump').textContent='QC · '+qc.children.length
+ $('attention').hidden=!flags.length
+ $('attention').textContent=flags.length===1?'View flag':'Next flag →'
+ $('qcCount').textContent=qc.children.length+' screens to check · reported offsets'
+ if(qc.children.length)issue('QC follow-up',qc.children.length+' screens need attention. See QC findings below.')
+ for(const e of s.events.filter(e=>e.phase==='error')){
+  const retry=s.events.some(t=>t.phase==='done'&&t.operation===e.operation&&(e.operation==='review'?t.inputs?.[0]===e.inputs?.[0]:JSON.stringify(t.inputs)===JSON.stringify(e.inputs))&&t.time>e.time)
+  if(!retry)issue('Case error',e.event)
+ }
+ if(!$('issues').children.length)issue('Manual review required','Check sync, active duration and picture at native resolution.')
+ $('followLink').textContent='Review · '+$('issues').children.length
+ $('count').textContent=$('issues').children.length+' items'
+ document.querySelector(locked?".grid":".hero").after($("local"))
+ $('local').hidden=locked
+ $('drag').disabled=locked||!healthy||s.events.at(-1)?.phase==='running'
+ $('drag').draggable=!$('drag').disabled
+ $('drag').textContent=locked?'Review recorded':s.resume?'⠿  Resume in Perplexity ↗':'⠿  Drag to Perplexity ↗'
+ $('handoff').textContent=locked?'Recorded session. Edit desk → New demo for a fresh investigation.':s.resume?'Review pending · '+s.resume+' already inspected. Drag into a new Local chat to finish without rendering again.':'Drag the button into a new Local chat and press Send. Keep this page open for results.'
+ $('fields').replaceChildren();$('from').textContent=base===version?'Baseline':base;$('to').textContent=version
+ const old=new Map((a.checks||[]).map(c=>[c.field,c]))
+ for(const c of x.checks||[]){
+  const tr=el('tr',''),prior=old.get(c.field)
+  for(const text of [c.field,c.target+' · p.'+c.page,base===version?'—':prior?.measured??'—',c.measured??'Unknown'])tr.append(el('td',text))
+  tr.append(el('td',c.ok?(base!==version&&prior?.ok===false?'Corrected':'Pass'):'Fail',c.ok?'good':'warn'));$('fields').append(tr)
+ }
+ $('versions').textContent=base===version?version:base+' → '+version+' · '+x.created_run
+ const proof=x.proof
+ $('proof').textContent=proof?'Synthetic frames '+(range(proof.synthetic||[])||'none listed')+' · Verified timestamps '+(proof.pts_verified??'—')+' · Audio delta '+(proof.audio_delta_ms??'—')+' ms':'No candidate verification for this version.'
+ const corrected=(x.checks||[]).filter(c=>base!==version&&c.ok&&old.get(c.field)?.ok===false).length
+ const failures=(x.checks||[]).filter(c=>!c.ok).length
+ $('summary').textContent=(x.checks?.length?version+' has '+failures+' failed delivery fields out of '+x.checks.length+'. '+(base!==version?corrected+' fields improved from '+base+'. ':''):'Delivery checks pending. ')+(a.meter?.input_tp>-1?base+' exceeded the separate studio peak limit. ':'')+(review?'Recorded decision for '+review.id+' · '+review.decision.replaceAll('_',' ')+'. ':'Recommendation pending. ')+'Resolve the editor follow-up items before release.'
+ $('notes').textContent=review?review.id+' · '+review.reason:'Pending. No case recommendation recorded.'
+ $('tools').replaceChildren()
+ const last=Object.values(s.cutting||{}).at(-1)
+ const modules=[['Master & versions','./',Object.keys(s.assets).length+' assets'],['QC suite','./#suite',Object.keys(x.screens||{}).length+' screens · '+version],['Batch standards','./#stdDesk',s.standard],['Agentic conform','./#conformDesk',s.conform],['Greybox prep','./#slapDesk',s.slap],['Editorial','cutting',last?last.count+' entries · '+last.run:null],['Reconform','lineup',s.lineup?.run],['Shot tools','finish',s.finish],['Vendor review','vendor',s.vendor],['Color match','color',s.grade?.run]]
+ for(const [label,url,data] of modules){const link=el('a',label+' ↗');link.href=url;link.append(el('small',typeof data==='string'?data:data&&Object.keys(data).length?Object.keys(data).length+' records':'No run recorded'));$('tools').append(link)}
+ $('events').replaceChildren()
+ for(const e of [...s.events].reverse())$('events').append(el('p',[e.time,e.actor,e.event,e.phase,e.run].filter(Boolean).join(' · '),e.phase==='error'?'warn':''))
+ const lead=Object.entries(pairs(x)).find(([ref,p])=>s.assets[ref]?.preview&&p.red_blue_reversal?.length)
+ if(lead&&locked)preview(lead[0],version,lead[1].red_blue_reversal[0])
+ else preview(base,version)
+}
+$('prev').onclick=()=>seek(+$('seek').value-1)
+$('next').onclick=()=>seek(+$('seek').value+1)
+$('attention').onclick=()=>{if(flags.length)flags[(cursor+1)%flags.length].click()}
+function markSection(){
+ const links=[...document.querySelectorAll('#jump a:not([hidden])')]
+ for(const link of links)link.removeAttribute('aria-current')
+ const active=links.filter(link=>document.querySelector(link.hash).getBoundingClientRect().top<=115).sort((a,b)=>document.querySelector(b.hash).getBoundingClientRect().top-document.querySelector(a.hash).getBoundingClientRect().top)[0]
+ ;(active||links[0]).setAttribute('aria-current','location')
+}
+window.addEventListener('scroll',markSection,{passive:true});markSection()
+$('picker').onchange=e=>{version=e.target.value;render()}
+$('seek').oninput=e=>seek(e.target.value)
+$('drag').ondragstart=e=>{if(!healthy||$('drag').disabled)return e.preventDefault();e.dataTransfer.setData('text/plain',s.task)}
+$('print').onclick=()=>window.print()
+$('save').onclick=()=>{
+ const copy=document.querySelector('main').cloneNode(true)
+ copy.querySelectorAll('button,nav,.live,#err').forEach(n=>n.remove())
+ copy.querySelectorAll('a').forEach(n=>n.removeAttribute('href'))
+ const file=new Blob(['<!doctype html><meta charset="utf-8"><title>Executive report</title>',document.querySelector('style').outerHTML,'<style>#events{max-height:none}</style>',copy.outerHTML],{type:'text/html'})
+ const link=document.createElement('a');link.download=s.id+'-'+version+'-executive.html';link.href=URL.createObjectURL(file);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+async function update(){
+ try{
+  const res=await fetch('state');if(!res.ok)throw Error()
+  const t=await res.json(),next=t.id+':'+t.events.length+':'+t.status
+  if(s&&s.id!==t.id)throw Error()
+  if(!healthy||key!==next){
+   healthy=true;$('err').textContent=''
+   if(!s||t.review?.id!==s.review?.id||Object.keys(t.assets).length>Object.keys(s.assets).length)version=t.review?.id||Object.keys(t.assets).at(-1)
+   s=t;if(!s.assets[version]||(!key&&!s.review&&!s.assets[version].parent))version=Object.keys(s.assets)[0]
+   render();key=next
+  }
+ }catch{healthy=false;$('err').textContent='Case changed or disconnected. Reload before continuing.';$('drag').disabled=true}
+ $('save').disabled=$('print').disabled=!healthy
+ setTimeout(update,2200)
+}
+update()
+</script></html>

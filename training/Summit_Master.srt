@@ -1,0 +1,7 @@
+1
+00:00:00,020 --> 00:00:01,820
+Welcome to the mountaains.
+
+2
+00:00:01,600 --> 00:00:02,250
+Your journey begins here.

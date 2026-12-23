@@ -1,0 +1,6 @@
+Summit / Training profile
+MOV ProRes 422 HQ
+960x540 progressive 24 fps
+PCM 24-bit stereo 48 kHz
+Integrated -23 LUFS +/- 1
+Active duration 6 seconds

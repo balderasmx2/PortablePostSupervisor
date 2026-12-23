@@ -1,0 +1,12 @@
+{
+  "vision_frames":[80,93,101],
+  "questions":["Where does the narrator welcome us?","What is the ticket price?"],
+  "graphics":[{"text":"SUMMIT","start":0,"end":143}],
+  "brand":{"required":["SUMMIT"]},
+  "notes":[
+    {"note":"Deliver at 48 kHz","test":"field","field":"Sample rate","value":"48000"},
+    {"note":"Keep the cabin unchanged against the selected comparison","test":"unchanged","start":89,"end":97},
+    {"note":"Show the SUMMIT title","test":"text","value":"SUMMIT","start":0,"end":143}
+  ],
+  "cleanup":["clicks","noise"]
+}
