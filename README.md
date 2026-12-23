@@ -126,7 +126,7 @@ Regression tests use `.venv-local/bin/python -EsB -m unittest discover`. For bro
 
 ## Full Video QC
 
-After Perplexity records its decision, the dashboard shows a Spanish or English visual guide based on the saved Studio findings. Select **Ver momento** to seek the muted preview. The first motion example starts the densest one-second cluster of near-repeats. The cards show selected examples and group vision leads by frame. Expand the recorded recommendation for the agent’s original wording. **Save HTML** includes locally decoded thumbnails once loaded. Treat this file as private footage. The offline HTML has no playback.
+After Perplexity records its decision, the dashboard shows an English visual guide based on the saved Studio findings. Select **View moment** to seek the muted preview. The first motion example starts the densest one-second cluster of near-repeats. The cards show selected examples and group vision leads by frame. Expand the recorded recommendation for the agent’s original wording. **Save HTML** includes locally decoded thumbnails once loaded. Treat this file as private footage. The offline HTML has no playback.
 
 Choose **Full Video QC → Choose video & scan**. You can also start from a reviewed inventory using **Full Video QC** beside the clip selector. Keep the drive mounted through the six preparation stages. The full-length proxy is muted in the viewer. The scan can take several minutes and requires local storage.
 

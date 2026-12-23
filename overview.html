@@ -299,20 +299,17 @@ async function preview(left,right,f=0){
  $('seek').hidden=!ids.length;$('seek').max=ids.length?Number.isFinite(max)?max:Math.max(100,f):0;seek(f);markFrames()
  $('previewNote').textContent=ids.length===2&&Number(s.assets[left].fps)!==Number(s.assets[right].fps)?'Different frame rates. Comparing frame indices, not synchronized time.':ids.length<2&&left!==right?'Comparison incomplete. Check proxy availability and frame rate.':!ids.length?'No inspected proxy yet. Open the desk or start a Local investigation.':f>max?'Frame outside proxy. Inspect the original.':'Confirm on the original at full resolution.'
 }
-let spanish=true,decoder
+let decoder
 function visualReport(x,review){
- const pick=(es,en)=>spanish?es:en
  const root=$('story')
  root.replaceChildren()
- root.lang=spanish?'es':'en'
- const row=el('div','','row'),lang=el('button',pick('English','Español'))
- lang.onclick=()=>{spanish=!spanish;visualReport(x,review)}
- $('agentTitle').textContent=pick('Perplexity Local · Revisión guardada','Perplexity Local · Review saved')
- $('agentStatus').textContent=review.decision==='hold'?pick('DETENER ENTREGA','HOLD'):pick('FALTA TU REVISIÓN','YOUR REVIEW NEEDED')
- $('agent').querySelector('summary').textContent=pick('Leer dictamen original de Perplexity','Read original Perplexity review')
+ const row=el('div','','row')
+ $('agentTitle').textContent='Perplexity Local · Review saved'
+ $('agentStatus').textContent=review.decision==='hold'?'HOLD':'YOUR REVIEW NEEDED'
+ $('agent').querySelector('summary').textContent='Read original Perplexity review'
  $('summary').hidden=true
- const title=el('h2',pick('Qué revisar antes de entregar','What to check before delivery'))
- row.append(title,lang)
+ const title=el('h2','What to check before delivery')
+ row.append(title)
  const grid=el('div','','shots'),more=el('details',''),rest=el('div','','shots')
  const cards=[],screens=x.screens,items=k=>screens[k]?.items||[]
  const clock=f=>{const seconds=Math.floor(f/x.fps);return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
@@ -320,11 +317,11 @@ function visualReport(x,review){
   if(!Number.isInteger(f)||f<0||f>=x.frames)return
   const card=el('article','','shot'),thumb=el('div','','still'),canvas=el('canvas',''),time=el('span',clock(f)+'  ·  F'+f)
   thumb.append(canvas,time)
-  const body=el('div','','copy'),button=el('button',pick('Ver momento →','View moment →'))
+  const body=el('div','','copy'),button=el('button','View moment →')
   body.append(el('small',kind),el('h3',label),el('p',action),button)
   if(notes.length){
    const detail=el('details','')
-   detail.append(el('summary',pick('Pista del modelo · EN','Model lead')))
+   detail.append(el('summary','Model lead'))
    for(const note of notes)detail.append(el('p',note))
    body.insertBefore(detail,button)
   }
@@ -340,14 +337,14 @@ function visualReport(x,review){
   cards.push({f,canvas,box})
   ;(cards.length<=4?grid:rest).append(card)
  }
- const measured=pick('Señal medida','Measured signal'),guess=pick('Pista visual · por confirmar','Visual lead · unconfirmed')
+ const measured='Measured signal',guess='Visual lead · unconfirmed'
  if(x.dips?.length){
   let best=0,left=0,max=0
   x.dips.forEach((end,i)=>{
    while(end-x.dips[left]>=x.fps)left++
    if(i-left+1>max){max=i-left+1;best=x.dips[left]}
   })
-  add(best,pick('¿Se traba el movimiento?','Does motion stutter?'),pick(x.dips.length+' cuadros se parecen mucho al anterior. Mira si la pausa fue intencional.',x.dips.length+' frames nearly repeat the previous one. Check whether the pauses were intentional.'),measured)
+  add(best,'Does the motion stutter?',x.dips.length+' frames nearly repeat the previous one. Check whether the pauses were intentional.',measured)
  }
  const groups=new Map()
  for(const z of items('hallucination')){
@@ -355,38 +352,38 @@ function visualReport(x,review){
   if(!groups.has(z.start))groups.set(z.start,new Set())
   groups.get(z.start).add(key)
  }
- const types={Anatomy:pick('Anatomía','Anatomy'),Geometry:pick('Geometría','Geometry'),Wardrobe:pick('Vestuario','Wardrobe'),Props:pick('Objetos','Props')}
+ const types={Anatomy:'Anatomy',Geometry:'Geometry',Wardrobe:'Wardrobe',Props:'Props'}
  for(const [f,set] of groups){
-  const names=[...set].map(k=>types[k]||pick('Continuidad','Continuity'))
-  const action=set.has('Anatomy')?pick('Avanza cuadro a cuadro. ¿Las extremidades y los objetos se cruzan de forma natural?','Step through the shot. Do limbs and objects overlap naturally?'):
-   set.has('Wardrobe')?pick('Compara la ropa en el mismo plano. La luz puede cambiar el color aparente.','Compare clothing within the shot. Lighting can change apparent color.'):
-   set.has('Props')?pick('¿Aparece o desaparece un objeto? Comprueba si cambió el ángulo de cámara.','Did an object appear or vanish? Check for a camera angle change.'):
-   pick('Compara con los cuadros vecinos antes de marcar un error.','Compare nearby frames before flagging an error.')
+  const names=[...set].map(k=>types[k]||'Continuity')
+  const action=set.has('Anatomy')?'Step through the shot. Do limbs and objects overlap naturally?':
+   set.has('Wardrobe')?'Compare clothing within the shot. Lighting can change apparent color.':
+   set.has('Props')?'Did an object appear or vanish? Check for a camera angle change.':
+   'Compare nearby frames before flagging an error.'
   add(f,names.join(' + '),action,guess,null,items('hallucination').filter(z=>z.start===f).map(z=>z.note))
  }
- for(const z of items('black').slice(0,4))add(z.start,pick('Imagen casi negra','Almost black picture'),pick('F'+z.start+'–'+z.end+' · Confirma si es un fundido o negro intencional.','F'+z.start+'–'+z.end+' · Check for an intentional fade or black.'),measured)
- for(const z of items('safe').slice(0,3))add(z.start,pick('Texto cerca del borde','Text near the edge'),pick('Revisa el recuadro. ¿Hay letras que podrían cortarse?','Check the box for text that might be cut off.'),guess,z.box)
+ for(const z of items('black').slice(0,4))add(z.start,'Almost black picture','F'+z.start+'–'+z.end+' · Check whether the shot was meant to fade or cut to black.',measured)
+ for(const z of items('safe').slice(0,3))add(z.start,'Text near the edge','Check the box for text that might be cut off.',guess,z.box)
  const simple={
- color:['Cambio de color','Color shift','Compara ambos lados del corte. ¿El cambio es intencional?','Check both sides of the cut for an intentional change.'],
- sound:['Revisar audio','Check sound','Escucha el original. La vista previa está silenciada.','Listen to the original. This preview is muted.'],
- legal:['Niveles de video','Video levels','Confirma el rango de video antes de ajustar luces o sombras.','Confirm video range before adjusting highlights or shadows.'],
- focus:['Posible desenfoque','Possible blur','Comprueba el foco en el sujeto.','Check focus on the subject.'],
- pixels:['Puntos fijos','Fixed dots','Revisa a tamaño original.','Check at full resolution.'],
- flash:['Destello','Flash','Avanza cuadro por cuadro para comprobar el corte.','Step through the edit.'],
- flicker:['Luz inestable','Flicker','Comprueba si la luz parpadea.','Check for flickering light.'],
- graphics:['Texto en pantalla','On-screen text','Verifica el texto en el original.','Check text on the original.']}
- for(const [k,[es,en,a,b]] of Object.entries(simple)){
+ color:['Color shift','Check both sides of the cut for an intentional change.'],
+ sound:['Check sound','Listen to the original. This preview is muted.'],
+ legal:['Video levels','Confirm video range before adjusting highlights or shadows.'],
+ focus:['Possible blur','Check focus on the subject.'],
+ pixels:['Fixed dots','Check at full resolution.'],
+ flash:['Flash','Step through the edit.'],
+ flicker:['Flicker','Check for flickering light.'],
+ graphics:['On-screen text','Check text on the original.']}
+ for(const [k,[title,description]] of Object.entries(simple)){
   const z=items(k)[0]
-  if(z)add(z.start,pick(es,en),pick(a,b),measured+' · '+(screens[k].count??items(k).length))
+  if(z)add(z.start,title,description,measured+' · '+(screens[k].count??items(k).length))
  }
  const missing=Object.keys(screens).filter(k=>['failed','unavailable'].includes(screens[k].status))
- const labels={sync:'sincronía de labios',brand:'marca',interview:'entrevista',hallucination:'continuidad visual',sound:'sonido',safe:'márgenes',graphics:'texto'}
- root.append(row,el('p',pick('Selecciona un momento para verlo. Son ejemplos del análisis local. Las muestras de planos distintos pueden dar falsas alarmas.','Select a moment to preview it. These are examples from the local scan. Samples across shots can give false alarms.')),grid)
+ const labels={sync:'lip sync',brand:'brand guidelines',interview:'interview coverage',hallucination:'visual continuity',sound:'sound',safe:'title margins',graphics:'on-screen text'}
+ root.append(row,el('p','Select a moment to preview it. These are examples from the local scan. Samples across shots can give false alarms.'),grid)
  if(rest.children.length){
-  more.append(el('summary',pick('Ver otros momentos','More moments')+' ('+rest.children.length+')'),rest)
+  more.append(el('summary','More moments'+' ('+rest.children.length+')'),rest)
   root.append(more)
  }
- const footer=el('p',pick('Sin verificar','Unchecked')+' · '+[...new Set([...missing,...(review.unread||[])])].map(k=>spanish?labels[k]||k:k).concat(pick('comparación con original, guion y requisitos de entrega','reference match, script and delivery specs')).join(', '),'limits')
+ const footer=el('p','Unchecked'+' · '+[...new Set([...missing,...(review.unread||[])])].map(k=>labels[k]||k).concat('reference match, script and delivery specs').join(', '),'limits')
  root.append(footer)
  if(decoder){decoder.removeAttribute('src');decoder.load()}
  if(!x.preview||!cards.length)return
@@ -410,7 +407,7 @@ function visualReport(x,review){
   canvas.dataset.ready='1'
   load()
  }
- v.onerror=()=>{if(decoder===v)footer.prepend(pick('Vista previa no disponible. ','Preview unavailable. '))}
+ v.onerror=()=>{if(decoder===v)footer.prepend('Preview unavailable. ')}
  v.src='proxy/'+encodeURIComponent(version)
 }
 
@@ -583,11 +580,11 @@ $('save').onclick=()=>{
  })
  copy.querySelectorAll('#story > details').forEach(d=>d.open=true)
  const intro=copy.querySelector('#story > p')
- if(intro)intro.textContent=spanish?'Ejemplos del análisis local. Comprueba cada pista en el video original.':'Local analysis examples. Check each lead against the original video.'
+ if(intro)intro.textContent='Local analysis examples. Check each lead against the original video.'
  if(s.qc_snapshot&&s.review)copy.querySelector('#agent details').classList.remove('live')
  copy.querySelectorAll('button,nav,.live,#err').forEach(n=>n.remove())
  copy.querySelectorAll('a').forEach(n=>n.removeAttribute('href'))
- const file=new Blob(['<!doctype html><meta charset="utf-8"><title>Executive report</title>',document.querySelector('style').outerHTML,'<style>#events,#follow{max-height:none}</style>',copy.outerHTML],{type:'text/html'})
+ const file=new Blob(['<!doctype html><html lang="en"><meta charset="utf-8"><title>Executive report</title>',document.querySelector('style').outerHTML,'<style>#events,#follow{max-height:none}</style>',copy.outerHTML],{type:'text/html'})
  const link=document.createElement('a');link.download=s.id+'-'+version+'-executive.html';link.href=URL.createObjectURL(file);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
 async function update(){
