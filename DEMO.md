@@ -21,3 +21,11 @@ The agent misstated the rectangle height and maximum count. A follow-up verified
 Run `./go demo` and then `./go overview CASE_ID` using the printed ID. For an existing desk, click Overview. Drop the task into Perplexity Local with network tools disabled. Keep the panel open as the agent chooses checks, considers a separate candidate and records a recommendation. The task covers the entire case regardless of the version picker. Prepared speech is evidence from registration. The editor decides whether a detected hold was intentional.
 
 Select a version and use View F… for estimated proxy positions. Check native footage before deciding. Save report creates a static local HTML snapshot with event history. Print / PDF omits the log. Both can contain private material. Audit ZIP is for internal use. Keep the original case and its event log. The Summit tour shows a fresh handoff followed by a previous recorded case. It does not represent a new model run.
+
+## Offline Summit comparison
+
+After reproducing the recorded Summit scenario with Perplexity Local, use the case ID from the dashboard in place of CASE_ID.
+
+    .venv-local/bin/python -EsB tools/replay.py runs/CASE_ID runs/CASE_ID/Summit.html
+
+Open the resulting file in a browser. The script requires FFmpeg and a synthetic Summit case matching the demonstration metrics, with the reference V02 and repaired C01. It checks the three files against the recorded hashes. Use a new output filename for another export. The replay includes 25 cropped frames per version and a compressed listening copy, so keep it local. The narration on the page describes the original rehearsal. This is a fixed educational example. It does not run inference or authenticate which agent made a decision. For other cases use the dashboard's Save HTML action.

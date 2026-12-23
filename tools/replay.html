@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Summit | Portable Post Supervisor</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;background:linear-gradient(150deg,#142935,#09121a 58%);background-attachment:fixed;color:#f4f9fa;font:16px/1.5 system-ui;padding:24px 4vw}header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}header{border-bottom:1px solid #344b54;padding-bottom:18px}small,output,label{color:#91efd1;font:600 13px/1.5 monospace;letter-spacing:.7px}h1{font-size:clamp(31px,4vw,56px);line-height:1.05;letter-spacing:-.05em;margin:32px 0 10px}p,footer{color:#bfced6}p{margin:6px 0 16px}main,section{display:grid;gap:12px}main{grid-template-columns:repeat(3,1fr)}figure{position:relative;margin:0}img{display:block;width:100%;border-radius:12px}figcaption{position:absolute;left:10px;top:10px;background:#071118ef;font:600 12px monospace;padding:6px 10px;border-radius:5px}input{display:block;accent-color:#8af3d0;width:100%;cursor:pointer;margin:14px 0}button{background:#19303d;color:white;border:1px solid #385361;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer}button:hover,button:focus-visible{border-color:#94efd4}#play{color:#081816;background:#91efd1}output{margin-left:auto}section{grid-template-columns:1fr 1fr;margin:24px 0}article{padding:22px;border:1px solid #344853;background:#101f29;border-radius:12px;min-width:0}h2{margin:6px 0;font-size:23px;line-height:1.22;letter-spacing:-.025em}audio{width:100%;height:38px}em{color:#ffbf84;font-style:normal}summary{cursor:pointer;color:#91efd1}footer{font-size:13px}a{color:#98efd8}@media(max-width:650px){section{grid-template-columns:1fr}main{gap:3px}figcaption{position:static;font-size:10px;padding:5px 0;text-align:center}img{border-radius:4px}button{padding:9px}output{margin:0}body{padding:15px}}
+</style>
+<header><strong>Portable Post Supervisor</strong><small>SUMMIT &nbsp; / &nbsp; OFFLINE REPLAY</small></header>
+<h1>Would you ship this spot?</h1>
+<p>Ten delivery checks passed. Scrub the same 25 frames across three versions and watch the gondola.</p>
+<main><figure><img alt="Reference crop"><figcaption>Reference</figcaption></figure><figure><img alt="Original master crop"><figcaption>Master</figcaption></figure><figure><img alt="Repaired copy crop"><figcaption>Repaired copy</figcaption></figure></main>
+<input id="bar" aria-label="Source frame" type="range" min="80" max="104" value="93">
+<nav><button id="play">Play at ¼ speed</button><button id="prev">−1 frame</button><button id="next">+1 frame</button><button id="jump">See F93</button><output id="read"></output></nav>
+<section><article><small>01 &nbsp; / &nbsp; COLOR</small><h2 id="finding"></h2><p>The copy inherited the change from the master. Ask the editor if the blue cabin was intentional.</p><details><summary>What did Perplexity do?</summary><p>Perplexity Local chose a combined repair on a Dell GB10. A separate ProRes HQ copy fixed six failed delivery fields, including loudness from −9.4 to −23 LUFS. Eleven near-repeats were rebuilt with optical flow. The agent checked the copy against both inputs. Review the rebuilt motion and sync before release.</p></details></article>
+<article><small>02 &nbsp; / &nbsp; DIALOGUE</small><h2>Can you hear the booking line?</h2><p>“Welcome to the mountains. <em>Book your tickets today.</em> Your journey begins here.”</p><audio controls src="data:audio/mpeg;base64,AUDIO_DATA"></audio><details><summary>Check the script finding</summary><p>Local Whisper did not match the highlighted line. Confirm the intended script with the producer. This listening copy has been compressed and raised 5 dB for playback.</p></details></article></section>
+<footer><span>Gilberto Balderas · Synthetic footage · Recorded results · Human review required</span><a href="https://github.com/balderasmx2/PortablePostSupervisor">View the project ↗</a></footer>
+<script>
+const frames=FRAME_DATA,by=id=>document.getElementById(id),bar=by('bar')
+let timer
+function show(f){
+ f=Math.max(80,Math.min(104,f));bar.value=f
+ document.querySelectorAll('img').forEach((img,j)=>img.src='data:image/jpeg;base64,'+frames[f-80][j])
+ by('read').textContent='F'+f+' / 104   ·   24 fps'
+ by('finding').textContent=f>=89&&f<=97?'The cabin turns blue for nine frames.':'The cabin is red in all three views.'
+}
+function stop(){clearInterval(timer);timer=null;by('play').textContent='Play at ¼ speed'}
+function step(f){stop();show(f)}
+bar.oninput=()=>step(+bar.value)
+by('prev').onclick=()=>step(+bar.value-1)
+by('next').onclick=()=>step(+bar.value+1)
+by('jump').onclick=()=>step(93)
+by('play').onclick=()=>{
+ if(timer)return stop()
+ show(80);by('play').textContent='Pause'
+ timer=setInterval(()=>+bar.value===104?stop():show(+bar.value+1),1000/6)
+}
+show(93)
+</script></html>
