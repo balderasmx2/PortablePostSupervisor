@@ -55,3 +55,23 @@ class ProductionTest(unittest.TestCase):
             z.writestr('xl/worksheets/sheet1.xml','<sheet xmlns="urn:test"><row><c t="s"><v>0</v></c><c><v>9</v></c></row></sheet>')
             z.writestr('xl/sharedStrings.xml','<sst><si><t>Reel</t></si></sst>')
         self.assertEqual(prod.extract(p),'Reel\t9')
+    def test_independent_clips_recorded_without_mount(self):
+        import subprocess
+        clip=self.root/'Final.mp4'
+        subprocess.run(['ffmpeg','-loglevel','error','-f','lavfi','-i','color=size=128x72:duration=1:rate=24',str(clip)],check=True)
+        rows=self.plan()
+        k=prod.create(rows,['video'],'inventory')
+        clip.rename(self.root/'offline.mp4')
+        with patch.object(ps,'verified',side_effect=AssertionError('Unexpected source access')):
+            data=ps.act(k,['production','inspect','P001'])['items']['P001']
+            self.assertTrue(data['recorded'])
+            self.assertEqual(data['duration_s'],1)
+            self.assertEqual(ps.read(k)['assets'],{})
+            r=ps.act(k,['production','advise','P001 inventory from the saved measurements. No picture QC.'])
+            self.assertFalse(r['clearance'])
+            self.assertIn('snapshot',r)
+    def test_goal_constraints(self):
+        (self.root/'one.mp4').touch()
+        rows=self.plan()
+        for goal,role in [('audio','video'),('delivery','video'),('compare','master'),('inventory','master')]:
+            with self.assertRaises(ValueError):prod.create(rows,[role],goal)

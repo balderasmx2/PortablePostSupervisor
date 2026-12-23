@@ -2,26 +2,67 @@
 <title>Production intake · Post Supervisor</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#0c1013;color:#eff5f5;font:15px/1.55 system-ui,sans-serif;max-width:1240px;padding:0 4vw 60px;--edge:#2b383e;--mint:#89ead2}header,.bar,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{padding:19px 0;border-bottom:1px solid var(--edge);margin-bottom:38px}b{font-size:17px}small,.tag{font:12px/1.65 monospace;letter-spacing:.06em;color:var(--mint);text-transform:uppercase}a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}button,select{color:white;font:inherit;background:#1b272e;padding:10px 15px;border:1px solid #3c4d54;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:var(--mint)}.primary{background:var(--mint);color:#09231f;font-weight:700;padding:13px 21px}button:disabled{opacity:.55;cursor:wait}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.045em;line-height:1.2}h2{font-size:21px}p,.muted{color:#a6b7bf;max-width:700px}.panel{border:1px solid var(--edge);background:#131b20;border-radius:14px;padding:22px;margin-top:20px}.cols{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}.row{border-top:1px solid var(--edge);padding:15px 0;overflow-wrap:anywhere}.role{display:grid;grid-template-columns:minmax(0,1fr) 155px;gap:14px;align-items:center}.warn,#error{color:#ffbb87}#error,#busy{position:sticky;top:0;background:#172128;z-index:1}#error:not(:empty),#busy:not(:empty){padding:14px;margin:12px 0}#drag{width:100%;cursor:grab;margin:12px 0}#advice,pre{white-space:pre-wrap;overflow-wrap:anywhere}pre{font:13px/1.6 monospace;background:#0c1216;padding:14px;max-height:370px;overflow:auto}summary{cursor:pointer;color:var(--mint)}.detail{padding-top:8px;font-size:14px;color:#bfcdd1}#list button{font-size:13px;padding:6px 12px}aside{position:sticky;top:14px}.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.types p{margin-top:8px}.status{color:#a6b7bf;font:12px monospace}#log{font-size:13px;overflow-wrap:anywhere}hr{border:0;border-top:1px solid var(--edge);margin:20px 0}[hidden]{display:none!important}@media(max-width:850px){.cols{grid-template-columns:minmax(0,1fr)}aside{grid-row:1;position:static}.role{grid-template-columns:minmax(0,1fr) 120px}.panel{padding:16px}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:26px 0}
+.tile{text-align:left;background:#151e23;padding:23px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;border-radius:14px;transition:.15s}
+.tile:hover,.tile:focus-visible{background:#1c3032;transform:translateY(-2px)}
+.tile b{font-size:20px}.tile span{color:#b8c8cf;flex:1}.tile svg{height:28px;width:28px;stroke:var(--mint);stroke-width:1.6;fill:none;margin-bottom:8px}
+.tile small{margin-top:8px;font-size:11px;letter-spacing:.04em}
+#groups{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 20px}#groups button{font:12px monospace;padding:8px}#groups button[aria-pressed=true]{color:#09231f;background:var(--mint)}
+#strip{position:sticky;bottom:0;background:#131b20;padding:13px 0;border-top:1px solid var(--edge)}#busy{overflow-wrap:anywhere;color:var(--mint)}#guide{margin:15px 0}#start:disabled{cursor:default;opacity:.45}
+@media(max-width:940px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){.tiles{grid-template-columns:1fr}.tile{gap:6px;padding:16px}.tile svg{display:none}}
 </style>
 <header><b><span class="tag">▣ &nbsp;</span> Portable Post Supervisor</b><nav><small>● Local only</small><a id="desk" href="overview">Video dashboard ↗</a></nav></header>
 <main>
-<div class="bar"><div><small id="case">New case</small><h1>Production intake</h1></div><button id="pick" class="primary">＋ Add files &amp; folders</button></div>
-<p>Start a new case with a master, a mix or a set of documents. Drop your files into the desktop window, then confirm their roles. Originals stay in place.</p>
+<section id="home" hidden><small>Workspace &nbsp; / &nbsp; New case</small><h1>What do you want to do today?</h1>
+<p>Pick a task to see what you need. Your files stay on this workstation.</p>
+<div class="tiles" id="tiles"></div><div id="resume"></div></section>
+<section id="step" hidden><button id="back">← All tasks</button><div class="panel"><small>01 &nbsp; / &nbsp; Choose inputs</small><h2 id="title"></h2><p id="guide"></p><button id="pick" class="primary">＋ Add files &amp; folders</button><p class="detail">Top level only · Up to 24 videos · Your previous case stays saved.</p></div></section>
+<div id="resultHead" hidden class="bar"><div><small id="case"></small><h1 id="name">Production intake</h1></div><button id="new">＋ New workflow</button></div>
 <div id="error" role="alert"></div><div id="busy" role="status"></div>
-<section hidden id="draft" class="panel"><small>New case &nbsp; / &nbsp; Step 2</small><h2>Confirm file roles</h2><p>Suggestions use filenames. Choose one master if you include video. Skip anything unrelated. Your previous case stays saved.</p><div id="roles"></div><nav><button id="cancel">Cancel</button><button class="primary" id="start">Create case →</button></nav></section>
-<section id="current" hidden><div class="cols">
-<div class="panel"><div class="bar"><h2 id="count"></h2><a href="report">Review ZIP ↓</a></div><p id="summary"></p><div id="list"></div></div>
+<section hidden id="draft" class="panel"><small>New case &nbsp; / &nbsp; Step 2</small><h2>Confirm file roles</h2><p>Check suggestions before continuing. Choose Skip for unrelated files.</p><div id="roles"></div><nav id="strip"><button id="cancel">Cancel</button><span id="hint"></span><button class="primary" id="start">Start local scan →</button></nav></section>
+<section id="current" hidden><p id="scope"></p><div class="cols">
+<div class="panel"><div class="bar"><h2 id="count"></h2><a href="report">Review ZIP ↓</a></div><p id="summary"></p><div id="groups"></div><div id="list"></div></div>
 <aside class="panel"><small>Perplexity &nbsp; / &nbsp; Local</small><h2 id="headline">Review this case</h2><div id="handoff"><p>Drag the button to Local chat and press Send. The task includes the local command and case ID. Media stays here.</p><button id="drag" class="primary" draggable="true">⠿ &nbsp; Drag to Perplexity ↗</button><details><summary>Show task</summary><pre id="task"></pre></details></div><div id="advice"></div><hr><small>Activity</small><div id="log"></div><hr><p>Human review required. Intake never renders or clears a delivery.</p></aside></div></section>
-<section id="types" class="types">
-<div class="panel"><small>01 &nbsp; Picture</small><h2>Master &amp; reference</h2><p>MOV, MP4, MXF, MKV, WebM. Open the video dashboard for delivery QC and repairs.</p></div>
-<div class="panel"><small>02 &nbsp; Sound</small><h2>Mix &amp; stems</h2><p>WAV, AIFF, FLAC, MP3, M4A, AAC. Check duration, sample rate, loudness and quiet sections.</p></div>
-<div class="panel"><small>03 &nbsp; Documents</small><h2>Specs &amp; scripts</h2><p>Delivery PDF or TXT, DOCX, FDX, SRT, VTT, XLSX, CSV, client notes and screenshot OCR.</p></div>
-<div class="panel"><small>04 &nbsp; Post</small><h2>Edit &amp; color</h2><p>AAF, ALE, EDL, XML, OTIO, LUT and CDL. Numbered EXR, DPX, TIFF or PNG sequences for gap checks.</p></div></section>
-<p class="detail">Folders include top-level files only. Up to 120 items after grouping sequences. Each import starts a separate case.</p>
-</main>
+<div hidden id="types"></div></main>
 <script>
 const $=id=>document.getElementById(id)
-let state,selection,busy=false,last=''
+let state,selection,navigating=false,busy=false,last='',goal,mode='loading'
+const tasks={
+ inventory:['Scan a folder','Find mixed frame rates, resolutions and audio formats across a shoot.','Clips or a folder','Select independent clips or a folder. Audio and notes are welcome. No master required. This checks file properties only.','M2 7V4h8l3 3h9v13H2Z M2 10h20'],
+ delivery:['Check a delivery','Check a master against a spec sheet and review possible repairs.','Master + optional PDF','Choose one master. Add a searchable delivery PDF or TXT, script or subtitles. After intake open Video dashboard for decoded QC and separate repair candidates.','M5 3h14v18H5Z M8 8h8 M8 13l3 3 5-5'],
+ compare:['Compare versions','Set up a side-by-side comparison of a master and a reference.','Two videos','Assign Master and Reference. Review the format comparison first, then open Video dashboard for frame checks on shots up to 600 frames.','M2 5h20v14H2Z M12 2v20 M5 9l3 3-3 3 M19 9l-3 3 3 3'],
+ audio:['Check audio stems','Measure loudness, peaks, sample rates and duration. Flag quiet sections.','Mix or stems','Choose WAV, AIFF, FLAC, MP3, M4A or AAC files up to 30 minutes each. Assign mix, music, effects or dialogue. No video needed.','M2 10v4 M6 6v12 M10 2v20 M14 7v10 M18 4v16 M22 9v6'],
+ documents:['Review documents','Read specs, notes and editorial metadata. Identify gaps in numbered sequences.','Documents or sequences','Add searchable PDFs, TXT, DOCX, FDX, CSV, XLSX, screenshots, AAF, ALE or numbered image sequences. Confirm file roles and check the extraction scope.','M6 2h8l5 5v15H6Z M14 2v6h5 M9 12h7 M9 16h5'],
+ demo:['Try the Summit demo','See why a technically compliant spot can still need an editor.','No files needed','Open the synthetic six-second spot. Drag the review task to Perplexity Local to investigate the master, plate and missing script line.','M3 3h18v18H3Z M10 8l6 4-6 4Z']
+}
+function home(){
+ mode='home';selection=null;$('home').hidden=false
+ for(let id of ['step','draft','current','resultHead'])$(id).hidden=true
+ $('error').textContent='';$('resume').replaceChildren()
+ if(state.production){let b=add($('resume'),'button','Resume case · '+state.id+' →');b.onclick=()=>{mode='result';render(state)}}
+}
+function choose(k){
+ goal=k;mode='pick';$('home').hidden=true;$('step').hidden=false
+ $('title').textContent=tasks[k][0];$('guide').textContent=tasks[k][3]
+ $('pick').textContent=k==='demo'?'Open Summit demo →':'＋ Add files & folders'
+}
+for(const [k,[name,desc,inputs,guide,path]] of Object.entries(tasks)){
+ let b=add($('tiles'),'button','','tile');b.id='task-'+k
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'
+ add(b,'b',name);add(b,'span',desc);add(b,'small',inputs+' →');b.onclick=()=>choose(k)
+}
+$('back').onclick=$('new').onclick=home
+function validate(){
+ let roles=Array.from(document.querySelectorAll('#roles select'),s=>s.value), n=roles.filter(r=>r!=='skip').length
+ let error=!n?'Select at least one file':roles.filter(r=>['master','reference','video'].includes(r)).length>24?'Select up to 24 clips':['delivery','compare'].includes(goal)&&!roles.includes('master')?'Assign a master':goal==='compare'&&!roles.includes('reference')?'Assign a reference':goal==='audio'&&!roles.some(r=>['mix','dialogue','audio','effects','music'].includes(r))?'Choose an audio file':''
+ if(['delivery','compare'].includes(goal))for(let r of ['master','reference','delivery','script','logo','rules'])if(roles.filter(v=>v===r).length>1)error='Choose only one '+r
+ $('hint').textContent=error||n+' selected';$('hint').className=error?'warn':'muted';$('start').disabled=busy||!!error
+}
+function fmt(t){
+ if(!t?.width)return ''
+ let [a,b]=String(t.avg_frame_rate).split('/').map(Number)
+ return t.width+'×'+t.height+(b&&a?' · '+Number((a/b).toFixed(3))+' fps':'')
+}
 function add(p,tag,text,cls=''){let n=document.createElement(tag);n.className=cls;n.textContent=text;p.append(n);return n}
 async function action(...args){
  const r=await fetch('action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify([state.id,...args])})
@@ -32,44 +73,75 @@ async function work(label,fn){
  busy=true;$('busy').textContent=label;$('error').textContent=''
  document.querySelectorAll('button,select').forEach(b=>b.disabled=true)
  try{await fn()}catch(e){$('error').textContent=e.message}
- finally{busy=false;$('busy').textContent='';document.querySelectorAll('button,select').forEach(b=>b.disabled=false);await refresh()}
+ finally{busy=false;$('busy').textContent='';document.querySelectorAll('button,select').forEach(b=>b.disabled=false);if(selection)validate();await refresh()}
 }
 function draft(x){
  selection=x;$('draft').hidden=!x;$('current').hidden=!!x||!state.production;$('types').hidden=!!x||!!state.production
  if(!x)return
  $('roles').replaceChildren()
  for(const r of x.rows){
+  if(['inventory','audio','documents'].includes(goal)){
+   r.options=r.options.filter(o=>!['master','reference'].includes(o))
+   if(r.options.includes('video'))r.role='video'
+   if(goal==='inventory'&&r.options.includes('notes'))r.role='notes'
+   if(goal==='audio'&&!r.options.includes('audio')||goal==='documents'&&r.options.some(o=>['video','audio','image','rules'].includes(o))&&!r.options.includes('screenshot'))r.role='skip'
+   if(goal==='inventory'&&['logo','rules'].includes(r.role))r.role=r.options.includes('image')?'image':'skip'
+  }
   let row=add($('roles'),'div','','row role')
   let n=add(row,'div',r.name);add(n,'div',r.count>1?r.count+' numbered files':r.options.length===1?'Unsupported format':'','muted')
   let s=add(row,'select','');s.setAttribute('aria-label',r.name)
+  s.onchange=validate
   for(const o of r.options)s.add(new Option(o[0].toUpperCase()+o.slice(1),o,false,r.role===o))
  }
 }
-$('pick').onclick=()=>work('In the desktop window, add files or drop folders and click Review selection.',async()=>{let x=await action('production_pick');if(!x.cancelled)draft(x)})
+$('pick').onclick=()=>goal==='demo'?work('Preparing the Summit demo…',async()=>{if(!state.demo)await action('demo');navigating=true;location.replace('overview')}):work('In the desktop window, add files or drop folders and click Review selection.',async()=>{let x=await action('production_pick');if(!x.cancelled)draft(x)})
 $('cancel').onclick=()=>{draft(null);$('error').textContent=''}
-$('start').onclick=()=>work('Checking originals and preparing local previews…',async()=>{await action('production_start',selection.token,Array.from(document.querySelectorAll('#roles select'),s=>s.value));location.reload()})
+$('start').onclick=()=>work('Checking originals and preparing local previews…',async()=>{
+ let timer=setInterval(async()=>{try{let r=await (await fetch('progress')).json();if(busy&&r.message)$('busy').textContent=r.message}catch{}},600)
+ try{await action('production_start',selection.token,Array.from(document.querySelectorAll('#roles select'),s=>s.value),goal);navigating=true;history.replaceState(null,'','production');location.reload()}finally{clearInterval(timer)}
+})
 $('drag').ondragstart=e=>{e.dataTransfer.setData('text/plain',state.production_task);e.dataTransfer.effectAllowed='copy'}
 $('drag').onclick=()=>{$('task').parentNode.open=true}
 function render(s){
  $('desk').hidden=!Object.keys(s.assets).length
- if(!s.production)return
+ if(s.demo)$('desk').textContent='Summit demo ↗'
+ if(mode==='loading'&&(!s.production||location.hash==='#start'))return home()
+ if(mode==='home'||mode==='pick')return
+ mode='result';$('home').hidden=true;$('resultHead').hidden=false
+ $('name').textContent=({inventory:'Media inventory',audio:'Audio report',documents:'Document review',delivery:'Delivery intake',compare:'Version intake'})[s.goal]||'Production intake'
+ $('desk').textContent=s.demo?'Summit demo ↗':'Video dashboard ↗'
  $('current').hidden=false;$('types').hidden=true;$('case').textContent=s.id
+ $('scope').textContent=s.goal==='inventory'?'Stream metadata only · No master assigned. Select a format to isolate clips.':s.goal==='compare'||s.goal==='delivery'?'Open Video dashboard for decoded picture checks and repair options. Keep originals connected.':''
  const items=Object.entries(s.production)
  $('count').textContent=items.length+(items.length===1?' item':' items')
  $('summary').textContent=items.filter(([,v])=>v.status==='measured').length+' measured · '+items.filter(([,v])=>v.status==='failed').length+' failed · Expand a result for its scope.'
- $('list').replaceChildren()
+ $('list').replaceChildren();$('groups').replaceChildren()
+ const formats=new Map()
+ for(let [id,v] of items){
+  let f=fmt(v.result?.streams?.find(t=>t.codec_type==='video'))
+  if(f)formats.set(f,(formats.get(f)||0)+1)
+ }
+ if(formats.size>1){
+  $('summary').textContent+=' '+formats.size+' video formats. Select a format to filter.'
+  for(let [f,n] of [['',items.length],...formats]){
+   let button=add($('groups'),'button',f?f+' × '+n:'All files');button.setAttribute('aria-pressed',String(!f))
+   button.onclick=()=>{for(let b of $('groups').children)b.setAttribute('aria-pressed',String(b===button));for(let r of $('list').children)r.hidden=!!f&&r.dataset.fmt!==f}
+  }
+ }
  for(let [id,v] of items){
   let row=add($('list'),'div','','row'),bar=add(row,'div','','bar'),a=v.result||{}
+  row.dataset.fmt=fmt(a.streams?.find(t=>t.codec_type==='video'))
   add(bar,'small',[id,v.video,v.role].filter(Boolean).join(' / '))
   if(!v.status&&!s.production_advice){let b=add(bar,'button','Check locally');b.onclick=()=>work('Checking '+id,()=>action('production','inspect',id))}
   else add(bar,'span',v.status||'Unchecked',v.status==='failed'?'warn':'status')
   add(row,'b',v.name+(v.count>1?' × '+v.count:''))
-  const parts=[a.duration_s&&a.duration_s+' s',...(a.streams||[]).map(t=>[t.codec_name,t.sample_rate&&t.sample_rate+' Hz',t.channels&&t.channels+' ch'].filter(Boolean).join(' ')),a.meter&&a.meter.input_i+' LUFS',a.meter&&a.meter.input_tp+' dBTP',a.characters&&a.characters+' characters',a.error,a.meter_unavailable]
+  const parts=[a.duration_s&&a.duration_s+' s',...(a.streams||[]).map(t=>[fmt(t),t.codec_name,t.sample_rate&&t.sample_rate+' Hz',t.channels&&t.channels+' ch'].filter(Boolean).join(' ')),a.meter&&a.meter.input_i+' LUFS',a.meter&&a.meter.input_tp+' dBTP',a.characters&&a.characters+' characters',a.error,a.meter_unavailable]
   add(row,'div',parts.filter(Boolean).join(' · '),'detail')
   if(a.duration_delta_ms!==undefined)add(row,'div',a.duration_delta_ms+' ms vs master duration',a.duration_delta_ms?'warn':'muted')
   if(a.gap_count!==undefined)add(row,'div',a.gap_count+' numbering gaps',a.gap_count?'warn':'muted')
   if(v.result){let d=add(row,'details','');add(d,'summary','Evidence · '+v.run);add(d,'pre',JSON.stringify(a,null,2))}
  }
+ if(s.snapshot)$('handoff').querySelector('p').textContent='Local measurements are saved. Drag the button into Local chat and press Send. Perplexity reviews the saved evidence.'
  $('task').textContent=s.production_task;$('handoff').hidden=!!s.production_advice
  $('headline').textContent=s.production_advice?'Needs review':'Review this case'
  $('advice').textContent=s.production_advice?.reason||''
@@ -78,9 +150,9 @@ function render(s){
  for(let e of s.errors||[])add($('log'),'div',e,'warn')
 }
 async function refresh(){
- if(busy||selection)return
+ if(navigating||busy||selection)return
  try{let r=await fetch('state');if(!r.ok)throw Error('Desk unavailable')
- let s=await r.json();if(busy||selection)return
+ let s=await r.json();if(navigating||busy||selection)return
  if(state&&s.id!==state.id){location.reload();return}
  state=s;let key=s.id+'/'+s.events.length
  if(key!==last){render(s);last=key}

@@ -6,9 +6,20 @@ Portable Post Supervisor gives Perplexity Portable Computer Local a set of inspe
 
 ## Import a production
 
-Launch with `bash launch.sh`. In Overview select **Import production → Add files & folders**. The native picker uses the system Python 3 GTK 3 bindings on Linux. Drop local files there, choose **Review selection**, confirm the suggested roles, then **Create case**. Folder selection includes top-level files only. Each import starts a separate case. Select one master when including video. A reference is optional. Audio and documents can be checked on their own.
+Launch with `bash launch.sh`. Pick a task before choosing files.
 
-Drag **Drag to Perplexity** to Local chat and send. The task carries the local command and case ID. Perplexity chooses groups of registered inputs to check and records an intake recommendation. **Check locally** runs one item as the editor. Open **Video dashboard** for full video QC and separate repair candidates. Review ZIP contains private results including document excerpts. Keep it local.
+| Task | What to bring | What to expect |
+| --- | --- | --- |
+| Scan a folder | Independent clips or a folder | Group by frame size and average frame rate. No master or script pairing. |
+| Check a delivery | Master, optional searchable PDF or TXT | Review intake, then open Video dashboard for decoded QC and repair options. |
+| Compare versions | Master and reference | Compare formats, then use Video dashboard for frame checks on short shots. |
+| Check audio stems | Mix or stems | Check sample rates, loudness, peaks and duration. |
+| Review documents | Notes, sheets, editorial files or sequences | Identify missing information and numbering gaps. |
+| Try the Summit demo | Nothing | Launch the synthetic delivery investigation. |
+
+Choose **Add files & folders**. The native picker uses system Python 3 GTK 3 bindings on Linux. Drop local inputs there, choose **Review selection**, confirm roles and press **Start local scan**. Folders include top-level files only. Each import starts a separate case.
+
+Studio measures the selected items locally and saves a snapshot in the case. Drag **Drag to Perplexity** to Local chat and send. Perplexity chooses which recorded evidence to inspect together, interprets it and records the next actions. Intake review needs project access only, including when originals live on removable storage. It does not recheck current media. Import again after source changes. Decoded QC, previews and repairs in Video dashboard still require access to the original files. Review ZIP contains private results including document excerpts. Keep it local.
 
 - MOV, MP4, MKV, MXF and WebM receive a stream inventory. WAV, BWF, AIFF, MP3, FLAC, AAC and M4A receive a first-track screen up to 30 minutes, loudness when measurable, and a duration comparison when the master is measured. A shorter stem may be intentional. Matching duration does not establish sync.
 - Use searchable PDF or TXT for a delivery draft. Script inputs include TXT, PDF, DOCX, MD and FDX dialogue. Notes and brand documents provide text excerpts. CSV, TSV and XLSX expose text or cached values. No macros or formulas run. Screenshots use local English Tesseract. Confirm OCR, excerpt omissions and page context manually.
@@ -24,7 +35,7 @@ bash setup.sh
 bash launch.sh
 ```
 
-Drag **Drag to Perplexity** from the Summit overview into a new Local conversation and press Send. Keep network tools and cloud fallback off. Watch the dashboard for the candidate, compare it to the plate and open **View F89**. The supplied fixture builds its own footage, script and fictional delivery sheet. A first local run may request project access.
+Choose **Try the Summit demo → Open Summit demo**. Drag **Drag to Perplexity** from the Summit overview into a new Local conversation and press Send. Keep network tools and cloud fallback off. Watch the dashboard for the candidate, compare it to the plate and open **View F89**. The supplied fixture builds its own footage, script and fictional delivery sheet. A first local run may request project access.
 
 For a separate vendor turnover exercise use **bash shot-demo.sh**. See [the guide](DEMO.md).
 

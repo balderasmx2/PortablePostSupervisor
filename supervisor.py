@@ -118,6 +118,7 @@ def act(k,args,actor='CLI'):
         s=read(k);assets=s['assets'];op,*params=args or ['brief']
         if op=='production':
             require('production' in s,'Open a production intake first')
+            if params[:1]==['snapshot']:require(actor=='Studio','Studio registration only')
             if params in ([],['brief']):
                 import production
                 return production.brief(s)
@@ -360,7 +361,13 @@ def act(k,args,actor='CLI'):
 if __name__=='__main__':
     try:
         k,*args=sys.argv[1:]
-        if k in ('demo','new'):
+        if k=='welcome' and not args:
+            import desk
+            key='ps-'+uid()
+            case(key).mkdir(parents=True)
+            dump(case(key)/'state.json',dict(id=key,name='New case',demo=False,assets={},events=[],status='Ready',rules={},docs={},clearance=False))
+            desk.serve(key,'production#start')
+        elif k in ('demo','new'):
             if k in ('demo','new') and not (ROOT/'example').exists():
                 import demo
                 temp=ROOT/('fixture-'+uid());demo.make(temp);temp.rename(ROOT/'example')
@@ -389,8 +396,8 @@ if __name__=='__main__':
         elif k=='grey':
             import grey_fixture
             print(new(grey_fixture.fixture()))
-        elif k in ('desk','shots','overview','production-desk'):
+        elif k in ('desk','shots','overview','production-desk','welcome'):
             import desk
-            desk.serve(args[0],'production' if k=='production-desk' else 'finish' if k=='shots' else 'overview' if k=='overview' else '')
+            desk.serve(args[0],'production#start' if k=='welcome' else 'production' if k=='production-desk' else 'finish' if k=='shots' else 'overview' if k=='overview' else '')
         else:print(json.dumps(act(k,args),ensure_ascii=False))
     except Exception as e:print(str(e) or type(e).__name__,file=sys.stderr);sys.exit(1)
