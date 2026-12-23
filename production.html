@@ -77,6 +77,18 @@ header{padding:12px 0}.hero{padding:18px 0}.intro p{font-size:15px}.caption,.sla
 #quick{margin-bottom:12px}#quick button{font-size:12px;padding:6px 10px}#quick button[aria-pressed=true]{color:#091914;background:var(--mint)}
 @media(max-width:850px){#stats{gap:8px}#stats div{padding:10px}#stats small{font-size:10px}#current aside{max-height:none}#current aside hr{margin:10px 0}}
 @media(max-width:570px){#stats{grid-template-columns:1fr 1fr}}
+#reviewResult{margin:15px 0 22px;border:1px solid #347367;border-radius:15px;background:linear-gradient(110deg,#153331,#121e27 76%);padding:clamp(16px,2vw,26px);scroll-margin:14px}
+#reviewResult h2{margin:7px 0 12px;font-size:clamp(20px,2vw,28px);letter-spacing:-.025em}
+#reviewResult p{max-width:none}#reviewResult .warn{font:12px monospace;background:#35281e;border:1px solid #714d2c;padding:6px 10px;border-radius:18px}
+#reviewResult #advice{font-size:15px;line-height:1.65;max-width:100ch;overflow-wrap:anywhere;margin:16px 0;color:#eff7fa}
+#reviewResult footer{padding-top:15px;border-top:1px solid #365050}
+#reviewResult footer small{color:#aac4c9;overflow-wrap:anywhere}
+#promote{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;align-items:center}
+#promote select{max-width:min(100%,420px);min-width:0}
+#reviewStatus{font-size:14px;color:var(--mint);margin:12px 0}
+#reviewResult:focus{outline:2px solid var(--mint)}
+#current #reviewResult a{text-decoration:underline;text-underline-offset:4px}
+#current .pending{background:#162432;padding:10px 16px;border-radius:8px}
 </style>
 <header><b><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#89ead2"/><path d="M8 15V9h7m6 0h7v6M8 21v6h7m6 0h7v-6m-15-3 4 4 7-9" stroke="#0b191e" stroke-width="2.4" fill="none"/></svg> Portable Post Supervisor</b><nav><small>● Local only</small><a id="desk" href="overview">Video dashboard ↗</a></nav></header>
 <main>
@@ -139,9 +151,16 @@ header{padding:12px 0}.hero{padding:18px 0}.intro p{font-size:15px}.caption,.sla
 <div id="resultHead" hidden class="bar"><div><small id="case"></small><h1 id="name">Production intake</h1></div><button id="new">＋ New workflow</button></div>
 <div id="error" role="alert"></div><div id="busy" role="status"></div>
 <section hidden id="draft" class="panel"><small>New case &nbsp; / &nbsp; Step 2</small><h2>Confirm file roles</h2><p>Check suggestions before continuing. Choose Skip for unrelated files.</p><div id="roles"></div><nav id="strip"><button id="cancel">Cancel</button><span id="hint"></span><button class="primary" id="start">Start local scan →</button></nav></section>
-<section id="current" hidden><p id="scope"></p><div id="stats"></div><div class="cols">
+<section id="current" hidden><section id="reviewResult" tabindex="-1" hidden aria-labelledby="reviewTitle">
+<div class="bar"><small>✓ &nbsp; Perplexity Local &nbsp; / &nbsp; Review recorded</small><span class="warn">Needs human review</span></div>
+<h2 id="reviewTitle" style="overflow-wrap:anywhere">Intake report</h2><p id="coverage"></p>
+<div id="advice"></div>
+<div id="promote" hidden><select id="masterClip" aria-label="Choose a video to review"></select><button id="masterAction" class="primary">Use as master →</button></div>
+<p id="masterHint" hidden>Start a separate video review with this clip. Keep the original drive connected. The inventory stays saved.</p>
+<footer class="bar"><small id="receipt"></small><a href="report">Download report ZIP ↓</a></footer>
+</section><p id="scope"></p><div id="stats"></div><div class="cols">
 <div class="panel"><div class="bar"><h2 id="count"></h2><a href="report">Review ZIP ↓</a></div><p id="summary"></p><input type="search" id="search" placeholder="Find a file, ID, codec or role…" aria-label="Search files"><div id="groups"></div><div class="bar" id="quick"><small id="shown" aria-live="polite"></small><button id="exceptions" aria-pressed="false">Intake flags</button></div><p hidden id="empty">No matching items. Change the filters or search.</p><div id="list"></div></div>
-<aside class="panel"><small>Perplexity &nbsp; / &nbsp; Local</small><h2 id="headline">Review this case</h2><div id="handoff"><p>Drag the button to Local chat and press Send. The task includes the local command and case ID. Media stays here.</p><button id="drag" class="primary" draggable="true">⠿ &nbsp; Drag to Perplexity ↗</button><details><summary>Show task</summary><pre id="task"></pre></details></div><div id="advice"></div><hr><details id="activity"><summary>Local activity</summary><div id="log"></div></details><hr><p>Human review required. Intake never renders or clears a delivery.</p></aside></div></section>
+<aside class="panel"><small>Perplexity &nbsp; / &nbsp; Local</small><h2 id="headline">Review this case</h2><div id="handoff"><p>Drag the button to Local chat and press Send. The task includes the local command and case ID. Media stays here.</p><button id="drag" class="primary" draggable="true">⠿ &nbsp; Drag to Perplexity ↗</button><details><summary>Show task</summary><pre id="task"></pre></details></div><p id="reviewStatus" role="status"></p><button id="reloadResult">Check for result</button><hr><details id="activity"><summary>Local activity</summary><div id="log"></div></details><hr><p>Human review required. Intake never renders or clears a delivery.</p></aside></div></section>
 <div hidden id="types"></div></main>
 <script>
 const $=id=>document.getElementById(id)
@@ -155,7 +174,7 @@ const tasks={
  demo:['Try the Summit demo','See why a technically compliant spot can still need an editor.','No files needed','Open the synthetic six-second spot. Drag the review task to Perplexity Local to investigate the master, plate and missing script line.','M3 3h18v18H3Z M10 8l6 4-6 4Z']
 }
 function home(){
- window.scrollTo(0,0);mode='home';selection=null;$('home').hidden=false
+ document.title='Portable Post Supervisor · Local review';window.scrollTo(0,0);mode='home';selection=null;$('home').hidden=false
  for(let id of ['step','draft','current','resultHead'])$(id).hidden=true
  $('error').textContent='';$('resume').replaceChildren()
  if(state.production){let b=add($('resume'),'button','Resume · '+state.id+' →');b.onclick=()=>{mode='result';render(state)}}
@@ -256,6 +275,38 @@ function filterRows(){
 }
 $('exceptions').onclick=()=>{attentionOnly=!attentionOnly;filterRows()}
 $('search').oninput=filterRows
+$('masterAction').onclick=()=>work('Checking the original and preparing a new video case…',async()=>{
+ await action('production_master',$('masterClip').value)
+ navigating=true;location.replace('overview')
+})
+let notified='',checking=false
+function showReview(s,items){
+ const a=s.production_advice
+ $('reviewResult').hidden=!a
+ $('reloadResult').hidden=!!a
+ $('headline').textContent=a?'Report saved':'Review this case'
+ $('reviewStatus').textContent=a?'Read the report at the top of this page.':s.events.some(e=>e.operation==='production'&&e.actor==='CLI')?'Agent activity recorded. Waiting for a recommendation…':'This page updates automatically after the agent records its review.'
+ if(!a)return
+ document.title='✓ Review recorded · '+s.id+' · Post Supervisor'
+ $('reviewTitle').textContent=items.length===1?items[0][1].name:'Intake report · '+items.length+' items'
+ const count=items.filter(([,v])=>v.status==='measured').length
+ $('coverage').textContent=count+' of '+items.length+' measured · '+(s.goal==='inventory'?'Inventory only. Picture and sync still need review.':'Intake only. No delivery approval.')
+ $('receipt').textContent=s.id+' · '+a.run
+ $('advice').textContent=String(a.reason||'').replace(/ (Limitations:|Next steps:|Next action:)/gi,'\n\n$1')
+ const clips=items.filter(([,v])=>v.role==='video'&&v.status==='measured')
+ const canStart=!!s.can_select_master&&clips.length>0
+ $('promote').hidden=$('masterHint').hidden=!canStart
+ if(canStart){
+  const previous=$('masterClip').value
+  $('masterClip').replaceChildren(...clips.map(([id,v])=>new Option(id+' · '+v.name,id,false,id===previous)))
+ }
+ if(notified!==a.run){
+  if(document.hidden)return
+  notified=a.run
+  $('reviewResult').focus({preventScroll:true})
+  $('reviewResult').scrollIntoView({block:'start'})
+ }
+}
 function render(s){
  $('desk').hidden=!Object.keys(s.assets).length
  if(s.demo)$('desk').textContent='Summit demo ↗'
@@ -314,21 +365,32 @@ function render(s){
  filterRows()
  if(s.snapshot)$('handoff').querySelector('p').textContent='Local measurements are saved. Drag the button into Local chat and press Send. Perplexity reviews the saved evidence.'
  $('task').textContent=s.production_task;$('handoff').hidden=!!s.production_advice
- $('headline').textContent=s.production_advice?'Needs review':'Review this case'
- $('advice').textContent=s.production_advice?.reason||''
+ showReview(s,items)
  $('log').replaceChildren();if(s.errors?.length)$('activity').open=true
  for(let e of s.events.slice(-5).reverse())add($('log'),'div',e.event+' · '+(e.phase==='running'&&e!==s.events.at(-1)?'started':e.phase),e.phase==='error'?'warn':'')
  for(let e of s.errors||[])add($('log'),'div',e,'warn')
 }
 async function refresh(){
- if(navigating||busy||selection)return
- try{let r=await fetch('state');if(!r.ok)throw Error('Desk unavailable')
+ if(navigating||busy||selection||checking)return
+ checking=true
+ try{let r=await fetch('state',{cache:'no-store'});if(!r.ok)throw Error('Desk unavailable')
  let s=await r.json();if(navigating||busy||selection)return
  if(state&&s.id!==state.id){location.reload();return}
- state=s;let key=s.id+'/'+s.events.length
+ state=s;let key=s.id+'/'+s.events.length+'/'+(s.production_advice?.run||'')
  if(key!==last){render(s);last=key}
+ if(mode==='home'&&s.production_advice&&$('resume').firstChild)$('resume').firstChild.textContent='✓ View report · '+s.id+' →'
  $('pick').disabled=false
- }catch(e){$('error').textContent=e.message+' · Reopen the local desk.'}
+ }catch(e){$('error').textContent=e.message+' · Reopen the local desk.'}finally{checking=false}
 }
-$('pick').disabled=true;refresh();setInterval(refresh,2500)
+$('reloadResult').onclick=async()=>{last='';await refresh()}
+window.addEventListener('focus',refresh)
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden){
+  refresh()
+  if(mode==='result'&&state?.production_advice&&notified!==state.production_advice.run){
+   notified=state.production_advice.run;$('reviewResult').scrollIntoView({block:'start'})
+  }
+ }
+})
+$('pick').disabled=true;refresh();setInterval(refresh,1800)
 </script></html>
