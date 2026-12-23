@@ -51,9 +51,28 @@ header{padding:11px 0}header nav a,header button{padding:7px 9px}
 #local button{width:100%}header nav{gap:4px}header nav a,header button{font-size:11px;padding:6px 7px}
 section,.spacer,.grid,.hero{scroll-margin-top:96px}
 }
+dialog{width:min(540px,95vw);padding:24px;background:#121a20;color:inherit;border:1px solid #415762;border-radius:16px}
+dialog::backdrop{background:#020708cf}
+#choose .slot{padding:14px 0;border-bottom:1px solid var(--line)}
+.slot div{flex:1;min-width:135px;overflow-wrap:anywhere}
+.slot small{display:block;color:var(--sub)}
+#choose .end{margin-top:18px}#choose p{font-size:14px}
+#choose button{flex-shrink:0}
+#start{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}
+#start span{font-size:13px;color:var(--sub)}
+#start .primary{padding:10px 16px}
+@media(max-width:600px){#start span{width:100%}#start button{flex:1}}
 </style>
 <main><header><strong><em>◈</em> &nbsp; Portable / Post Supervisor</strong><nav><a href="./">Edit desk</a><a href="report" download>Audit ZIP ↓</a><button id="print">Print / PDF</button><button id="save">Save HTML ↓</button></nav></header>
-<nav id="jump" aria-label="Case sections"><a href="#case">Overview</a><a href="#follow" id="followLink">Review</a><a id="qcJump" href="#qcPanel">QC</a><a href="#delivery">Delivery</a><a href="#trace">History</a><a href="#workspaces">All tools ↓</a></nav>
+<div id="start" class="live"><button class="primary" id="videoImport" disabled>＋ Import video</button><button id="folderImport" disabled>Import folder</button><span>Start a new case · Your current work stays saved.</span></div>
+<dialog id="choose" class="live" aria-labelledby="chooseTitle">
+<div class="row"><h2 id="chooseTitle">Start a video review</h2><button id="cancel">Cancel</button></div>
+<p>Select your master. Add a reference, delivery sheet or script if you have one. Originals stay on your computer.</p>
+<div id="slots"></div>
+<p id="feedback" role="status"></p>
+<div class="row end"><small>Next · Drag to Perplexity Local</small><button id="create" class="primary" disabled>Start review →</button></div>
+</dialog>
+<nav id="jump"  aria-label="Case sections"><a href="#case">Overview</a><a href="#follow" id="followLink">Review</a><a id="qcJump" href="#qcPanel">QC</a><a href="#delivery">Delivery</a><a href="#trace">History</a><a href="#workspaces">All tools ↓</a></nav>
 <div id="err"  role="alert"></div><div class="hero row" id="case"><div><div id="label" class="tag">LOCAL WORKSPACE</div><h1 id="name">Loading case…</h1><p id="stamp"></p></div><div id="decision" class="warn tag">NO CLEARANCE</div></div>
 <div id="metrics" class="metrics"></div>
 <div class="grid"><section id="viewer" class="live"><div class="row"><h2>Picture review</h2><select id="picker" aria-label="Version"></select></div><div class="views" id="views"></div><input type="range" id="seek" aria-label="Frame" min="0" value="0"><div class="row" id="controls"><button id="prev" aria-label="Previous frame">−1</button><b id="frame"></b><button id="next" aria-label="Next frame">+1</button><button id="attention" hidden>Next flag →</button><small>Estimated frame · muted proxies</small></div><p id="previewNote"></p></section>
@@ -68,6 +87,62 @@ section,.spacer,.grid,.hero{scroll-margin-top:96px}
 <script>
 const $=id=>document.getElementById(id),el=(tag,text,cl)=>{const n=document.createElement(tag);n.textContent=text;if(cl)n.className=cl;return n}
 let s,version,key,healthy=false
+const files={},roles={master:['Master video','MOV, MP4, MXF, MKV or WebM'],reference:['Reference · optional','Original plate or prior video'],delivery:['Delivery specs · optional','PDF or TXT'],script:['Voice-over script · optional','TXT · one line per phrase · local speech check']}
+let importing=false
+async function requestImport(...args){
+ const res=await fetch('action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify([s.id,...args])})
+ const data=await res.json()
+ if(!res.ok||data.error)throw Error(data.error||'Import failed')
+ return data
+}
+function showSlots(){
+ $('slots').replaceChildren()
+ for(const [role,[title,hint]] of Object.entries(roles)){
+  const slot=el('div','','row slot'),desc=el('div',''),b=el('button',files[role]?'Change':'Choose')
+  desc.append(el('b',title),el('small',files[role]?.name||hint))
+  b.setAttribute('aria-label','Choose '+role);b.onclick=()=>pick(role);slot.append(desc,b)
+  if(files[role]&&role!=='master'){
+   const remove=el('button','×');remove.setAttribute('aria-label','Remove '+role)
+   remove.onclick=()=>{delete files[role];showSlots()};slot.append(remove)
+  }
+  $('slots').append(slot)
+ }
+ $('create').disabled=!files.master
+}
+function waitImport(active){
+ importing=active
+ for(const b of document.querySelectorAll('#start button,#choose button'))b.disabled=active
+ $('create').disabled=active||!files.master
+}
+$('choose').oncancel=e=>{if(importing)e.preventDefault()}
+$('cancel').onclick=()=>$('choose').close()
+async function pick(role){
+ waitImport(true);$('feedback').textContent='Choose a file in the desktop window.'
+ try{
+  const result=await requestImport('pick',role)
+  if(result.token)files[role]=result
+  showSlots();$('feedback').textContent=''
+ }catch(e){$('feedback').textContent=e.message}
+ finally{waitImport(false)}
+}
+$('videoImport').onclick=()=>{
+ for(const k of Object.keys(files))delete files[k]
+ showSlots();$('choose').showModal();pick('master')
+}
+async function startCase(folder){
+ if(importing)return
+ waitImport(true)
+ const status=folder?$('err'):$('feedback')
+ status.textContent=folder?'Select a folder with 1–24 videos. Preparing local previews may take a moment.':'Preparing previews and checking selected files…'
+ try{
+  const result=folder?await requestImport('new'):await requestImport('import',Object.fromEntries(Object.entries(files).map(([k,v])=>[k,v.token])))
+  if(result.id){location.replace('overview');return}
+  status.textContent=''
+ }catch(e){status.textContent=e.message}
+ waitImport(false)
+}
+$('folderImport').onclick=()=>startCase(true)
+$('create').onclick=()=>startCase(false)
 const pairs=x=>x.pairs||(x.pair?{[x.pair.reference]:x.pair}:{})
 const range=fs=>{let groups=[];for(const f of fs){const last=groups.at(-1);if(last&&last[1]+1===f)last[1]=f;else groups.push([f,f])}return groups.map(([a,b])=>'F'+a+(b===a?'':'–'+b)).join(', ')}
 function seek(f){
@@ -102,7 +177,7 @@ async function preview(left,right,f=0){
 function render(){
  const x=s.assets[version],base=x.parent||version,a=s.assets[base],review=s.review,locked=!!review
  $('name').textContent=s.name;$('label').textContent=(s.demo?'TRAINING':'PROJECT')+'   /   '+s.id+'   /   '+version
- $('stamp').textContent=(base===version?'Source '+version:'Before '+base+'  →  After '+version)+' · '+x.name+' · '+s.status
+ $('stamp').textContent=(base===version?'Source '+version:'Before '+base+'  →  After '+version)+' · '+x.name+' · '+s.status+(s.selected?' · '+[s.assets.V02?'Reference':'',s.docs.delivery?'Specs':'',s.docs.script?'Script':''].filter(Boolean).join(' + '):'')
  $('decision').textContent=(review?.decision||'Review pending').replaceAll('_',' ').toUpperCase()+' · NO CLEARANCE'
  $('picker').replaceChildren(...Object.keys(s.assets).map(id=>new Option(id+' / '+s.assets[id].name,id,false,id===version)))
  $('metrics').replaceChildren()
@@ -217,6 +292,7 @@ async function update(){
    render();key=next
   }
  }catch{healthy=false;$('err').textContent='Case changed or disconnected. Reload before continuing.';$('drag').disabled=true}
+ $('videoImport').disabled=$('folderImport').disabled=!healthy||importing||s?.events.at(-1)?.phase==='running'
  $('save').disabled=$('print').disabled=!healthy
  setTimeout(update,2200)
 }

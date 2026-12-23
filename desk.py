@@ -108,6 +108,11 @@ class Handler(http.BaseHTTPRequestHandler):
             if r=='state':
                 t=public(s);t["timelines"]=conform.timeline_ids(s)
                 t['task']=f"Act as my post supervisor offline on the GB10. I'm delivering tomorrow. Find rejection risks. Run {ROOT}/go {k} and follow its brief using only that go tool with this ID. Choose checks and follow-ups yourself. Use only go commands. Never inspect directories or runtimes. Speech returns prepared evidence. Attribute each render accurately. Consider both delivery and cadence together using inspect repair_options. Resolve safe residuals from the original before reviewing. Check review was recorded. Fix what you safely can in a separate candidate, remeasure and explain what remains. Record one English review. No uploads or clearance."
+                if s.get('selected'):
+                    t['task']+=' The editor selected master V01. Inspect V01 before QC.'
+                    if 'V02' in s['assets']:t['task']+=' V02 is the reference. Use compare V02 V01 and compare V02 CANDIDATE_ID.'
+                    if not s['rules']:t['task']+=' No verified delivery target. Check technical risks without claiming delivery compliance.'
+                    if 'script' in s['docs']:t['task']+=' Check speech V01 and report any unavailable transcript.'
                 if s['demo']:t['task']+=' Summit IDs: master V01, plate V02. Use speech V01. Use compare V02 V01 for the baseline and V02 as plate for candidates.'
                 t['task']+=' Choose relevant extended_tools after inspect. Use qc for additional risks, check unavailable results, client notes and original evidence. Never certify. Package only for local review.'
                 existing=[a for a,x in s['assets'].items() if x.get('parent')]
@@ -175,7 +180,31 @@ class Handler(http.BaseHTTPRequestHandler):
             require(self.route()=='action' and self.headers['Origin']=='http://'+self.server.host and self.headers.get('Content-Type')=='application/json','Local desk only')
             n=int(self.headers['Content-Length']);require(0<n<16000,'Invalid command')
             k,*args=json.loads(self.rfile.read(n));require(k==self.server.k,'Refresh the current case')
-            if args[0]=='exchange':
+            if args[0]=='pick':
+                role=args[1]
+                require(role in IMPORT_TYPES,'Unsupported input')
+                masks=' '.join('*'+ext for suffix in sorted(IMPORT_TYPES[role]) for ext in (suffix,suffix.upper()))
+                picked=sp.run(['zenity','--file-selection','--title=Choose '+role,'--file-filter='+role.title()+' | '+masks,'--file-filter=All files | *'],capture_output=True,text=True)
+                if picked.returncode==1 and 'display' not in picked.stderr.lower():return self.send({})
+                require(picked.returncode==0,'Could not open the desktop file picker')
+                path=Path(picked.stdout.rstrip('\n'))
+                require(path.suffix.lower() in IMPORT_TYPES[role] and path.is_file() and not path.is_symlink(),'Unsupported file for '+role)
+                token=secrets.token_hex(16)
+                if len(self.server.picks)>=128:self.server.picks.pop(next(iter(self.server.picks)))
+                self.server.picks[token]=(k,role,path)
+                return self.send(dict(token=token,name=path.name))
+            elif args[0]=='import':
+                tokens=args[1]
+                require(isinstance(tokens,dict) and 'master' in tokens,'Choose a video first')
+                chosen={}
+                for role,token in tokens.items():
+                    entry=self.server.picks.get(token)
+                    require(entry and entry[:2]==(k,role),'Select the file again')
+                    chosen[role]=entry[2]
+                self.server.k=selected_case(chosen)
+                self.server.picks.clear()
+                return self.send(dict(id=self.server.k))
+            elif args[0]=='exchange':
                 selected=sp.run(['zenity','--file-selection','--title=Import metadata','--file-filter=Editorial | *.ale *.aaf *.ALE *.AAF'],capture_output=True,text=True)
                 if selected.returncode:return self.send({})
                 act(k,['exchange',selected.stdout.rstrip('\n')],'Editor')
@@ -188,9 +217,11 @@ class Handler(http.BaseHTTPRequestHandler):
                     chosen=sp.run(['zenity','--file-selection','--directory','--title=Choose a project folder'],text=True,capture_output=True)
                     if chosen.returncode:return self.send({})
                     folder=chosen.stdout.strip()
-                elif args[0]=='again':folder=Path(read(k)['assets']['V01']['path']).parent
+                elif args[0]=='again':folder=None
                 else:folder=ROOT/'example'
-                self.server.k=new(folder)
+                self.server.k=repeat_case(read(k)) if folder is None else new(folder)
+                self.server.picks.clear()
+                return self.send(dict(id=self.server.k))
             else:
                 require(args[0] in ('cutting','lineup','color','finish','vendor','standard','attach_stage','slap','conform','configure','qc','package','cleanup','inspect','compare','speech','patch','privacy','editor'),'Invalid operation')
                 act(k,args,'Editor')
@@ -207,7 +238,7 @@ def report(s):
 def serve(k,page=""):
     read(k)
     h=http.ThreadingHTTPServer(('127.0.0.1',0),Handler);h.host='127.0.0.1:'+str(h.server_port)
-    h.prefix='/'+secrets.token_urlsafe(20)+'/';h.k=k;url='http://'+h.host+h.prefix
+    h.prefix='/'+secrets.token_urlsafe(20)+'/';h.k=k;h.picks={};url='http://'+h.host+h.prefix
     marker=RUN/('review-'+uid()+'.tmp');marker.write_text(url+'vendor');marker.replace(RUN/'latest-review.url')
     print(url+page,flush=True)
     if not os.getenv('HEADLESS'):sp.Popen(['firefox','--new-tab',url+page])

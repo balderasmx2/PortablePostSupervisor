@@ -21,27 +21,48 @@ def dump(p,d):
     tmp.write_text(json.dumps(d,ensure_ascii=False,allow_nan=False))
     tmp.replace(p)
 def read(k):return json.loads((case(k)/'state.json').read_text())
-def new(folder):
+VIDEO_TYPES={'.mov','.mkv','.mp4','.mxf','.webm'}
+IMPORT_TYPES={'master':VIDEO_TYPES,'reference':VIDEO_TYPES,'delivery':{'.pdf','.txt'},'script':{'.txt'}}
+
+def selected_case(selected):
+    require('master' in selected and set(selected)<=set(IMPORT_TYPES),'Select a master video')
+    for role,p in selected.items():
+        require(p.is_file() and not p.is_symlink() and p.suffix.lower() in IMPORT_TYPES[role]
+                and not p.resolve().is_relative_to(RUN),'Invalid '+role+' file')
+    files=[selected[k] for k in ('master','reference') if k in selected]
+    require(len(files)==1 or not files[0].samefile(files[1]),'Choose a different reference')
+    return new(files[0].parent,selected)
+
+def repeat_case(s):
+    if not s.get('selected'):return new(Path(s['assets']['V01']['path']).parent)
+    chosen={role:Path(s['assets'][a]['path']) for role,a in [('master','V01'),('reference','V02')] if a in s['assets']}
+    chosen.update({k:Path(x['path']) for k,x in s['docs'].items() if k in ('delivery','script')})
+    return selected_case(chosen)
+
+def new(folder,selected=None):
     folder=Path(folder).resolve()
     require(folder.is_dir() and not folder.is_relative_to(RUN),'Select a source folder')
-    files=sorted([p for p in folder.iterdir() if p.is_file() and not p.is_symlink() and p.suffix.lower() in {'.mov','.mkv','.mp4','.mxf','.webm'}])
+    files=([selected[k] for k in ('master','reference') if k in selected] if selected else sorted(p for p in folder.iterdir() if p.is_file() and not p.is_symlink() and p.suffix.lower() in VIDEO_TYPES))
     require(0<len(files)<=24,'Select a folder with 1–24 videos in its top level')
     k='ps-'+uid();d=case(k);d.mkdir(parents=True)
     state=dict(id=k,demo=folder==ROOT/'example',name='Summit / Alpine campaign' if folder==ROOT/'example' else folder.name,assets={},events=[],status='Registering',rules={},docs={},clearance=False)
+    if selected:state.update(selected=True,demo=False,name=files[0].stem)
     for p in files:
         a='V%02d'%(len(state['assets'])+1)
         state['assets'][a]=dict(name=p.name,path=str(p),sha=sha(p),flags=[],preview=False)
     for filename in ('delivery.pdf','delivery.txt','script.txt'):
-        p=folder/filename
+        key='script' if filename=='script.txt' else 'delivery'
+        if selected and (key not in selected or selected[key].suffix.lower()!=Path(filename).suffix):continue
+        p=selected[key] if selected else folder/filename
         if p.is_file() and not p.is_symlink():
             require(p.stat().st_size<=16000000,'Document too large')
             key=filename.split('.')[0]
             require(key not in state['docs'],'Choose one delivery document')
-            state['docs'][key]=dict(name=filename,path=str(p),sha=sha(p))
-    suite.add_docs(folder,state)
+            state['docs'][key]=dict(name=p.name,path=str(p),sha=sha(p))
+    if not selected:suite.add_docs(folder,state)
     dump(d/'state.json',state)
     act(k,['register'],'Studio')
-    if state['demo'] and 'script' in state['docs']:
+    if (state['demo'] or selected) and 'script' in state['docs']:
         try:act(k,['speech','V01'],'Studio')
         except Exception:pass  # act logs an explicit error and keeps the desk usable
     return k

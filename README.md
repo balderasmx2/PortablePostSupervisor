@@ -23,6 +23,13 @@ See [QC suite](QC_GUIDE.md) for the six groups, sidecars, cleanup and packaging.
 
 Can we deliver tomorrow? Hand a local case to Perplexity Portable Computer. Follow the evidence from first ingest through a separately verified candidate. The editor decides what to keep.
 
+## Review your own footage
+
+1. Click **Import video** at the top of Overview and pick one MOV, MP4, MXF, MKV or WebM on the workstation. This is V01. Only files you explicitly choose are included.
+2. Optionally add a reference video (V02), a delivery document (PDF or TXT) and a plain text voice-over script, one phrase per line. Names can vary. A selected script requests local transcription if available.
+3. Click **Start review**. When the new case opens, drag **Drag to Perplexity** into a new Local conversation and press Send. The agent chooses checks. Without delivery rules it cannot establish spec compliance.
+4. For batches or timeline sidecars choose **Import folder** instead. This reads the top level, assigns video IDs in filename order and uses the exact sidecar names described below. Existing cases stay in runs. Use `./launch.sh CASE_ID` to reopen one.
+
 ## Run on Linux
 
 Use system Python 3.12 with venv, FFmpeg and ffprobe (libx264, ProRes, libvpx, libopus, flite and loudnorm), Poppler, Firefox and Zenity. On a new machine run **bash setup.sh** to install wheels in a project environment. The demos and tools work offline after provisioning. Whisper is optional and needs separate local weights and a compatible runtime.
