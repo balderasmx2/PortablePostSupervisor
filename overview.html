@@ -114,6 +114,25 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 [hidden]{display:none!important}
 #issues select{max-width:100%;font-size:12px}
 #views.playable figcaption{top:10px;bottom:auto}
+#story:empty{display:none}
+#story h2{font-size:clamp(21px,2vw,30px);letter-spacing:-.035em;margin:0}
+#story .row{margin-top:10px}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:15px 0}
+.shot{background:#0c141b;border:1px solid #30404b;border-radius:11px;display:flex;flex-direction:column;overflow:hidden;break-inside:avoid}
+.still{position:relative;background:#070b0e;aspect-ratio:16/9}
+.still canvas,.still img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.still span{position:absolute;bottom:7px;left:8px;color:white;background:#060a0fda;border-radius:4px;padding:4px 7px;font:12px monospace}
+.copy{padding:14px;display:flex;flex-direction:column;align-items:start;flex:1}
+.copy small{color:#ffd09a;font:600 11px system-ui;letter-spacing:.04em;text-transform:uppercase}
+.copy h3{margin:6px 0;font-size:18px;letter-spacing:-.02em}
+.copy p{font:14px/1.5 system-ui;color:#c0ccd5;margin:0 0 15px}
+.copy details{margin:0 0 12px;font-size:13px}.copy button{margin-top:auto;background:#16342f;color:#9af5da;border:1px solid #28554c;width:100%}
+.copy button:hover{background:#255347}
+#story .limits{font-size:13px;color:#b4c5d2}
+#context{border-left:3px solid var(--teal);padding:8px 12px;background:#16342f;color:white}
+@media(max-width:1024px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.shots{grid-template-columns:minmax(0,1fr)}}
+@media print{.shots{grid-template-columns:1fr 1fr}.copy h3,.copy p,.copy small{color:black}}
 </style>
 <main><header><strong><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#89ead2"/><path d="M8 15V9h7m6 0h7v6M8 21v6h7m6 0h7v-6m-15-3 4 4 7-9" stroke="#0b191e" stroke-width="2.4" fill="none"/></svg> Portable Post Supervisor</strong><div id="start" class="live"><a class="primary" style="padding:12px;border-radius:7px;color:#071513;background:#88e8d0;font-weight:bold" href="production#start">＋ New workflow</a><button id="videoImport" disabled>＋ Import video</button><button id="folderImport" disabled>Import folder</button><span>Production accepts video, audio stems, specs, scripts, timelines and images.</span></div>
 <nav><a href="./">Edit desk</a><a href="report" download>Audit ZIP ↓</a><button id="print">Print / PDF</button><button id="save">Save HTML ↓</button></nav></header>
@@ -127,12 +146,12 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(
 <nav id="jump"  aria-label="Case sections"><a href="#case">Overview</a><a href="#follow" id="followLink">Review</a><a id="qcJump" href="#qcPanel">QC</a><a href="#delivery">Delivery</a><a href="#trace">History</a><a href="#workspaces">All tools ↓</a></nav>
 <div id="err"  role="alert"></div><div class="hero row" id="case"><div><div id="label" class="tag">LOCAL WORKSPACE</div><h1 id="name">Loading case…</h1><p id="stamp"></p></div><div id="decision" class="warn tag">NO CLEARANCE</div></div>
 <div id="metrics" class="metrics"></div>
-<div class="grid"><section id="viewer" class="live"><div class="row"><h2>Picture review</h2><select id="picker" aria-label="Version"></select></div><div class="row" id="pairbar"><label>Compare with <select id="against" aria-label="Comparison source"></select></label><nav id="mode"><button id="splitBtn" aria-pressed="false">Side by side</button><button id="wipeBtn" aria-pressed="true">Wipe</button></nav></div><div class="views" id="views"></div><div id="marks"></div><input type="range" id="seek" aria-label="Frame" min="0" value="0"><div class="row" id="controls"><button id="prev" aria-label="Previous frame">−1</button><b id="frame"></b><button id="next" aria-label="Next frame">+1</button><button id="attention" hidden>Next flag →</button><small>Estimated frame · muted proxies</small></div><p id="previewNote"></p></section>
+<div class="grid"><section id="viewer" class="live"><div class="row"><h2>Picture review</h2><select id="picker" aria-label="Version"></select></div><div class="row" id="pairbar"><label>Compare with <select id="against" aria-label="Comparison source"></select></label><nav id="mode"><button id="splitBtn" aria-pressed="false">Side by side</button><button id="wipeBtn" aria-pressed="true">Wipe</button></nav></div><p id="context" hidden></p><div class="views" id="views"></div><div id="marks"></div><input type="range" id="seek" aria-label="Frame" min="0" value="0"><div class="row" id="controls"><button id="prev" aria-label="Previous frame">−1</button><b id="frame"></b><button id="next" aria-label="Next frame">+1</button><button id="attention" hidden>Next flag →</button><small>Estimated frame · muted proxies</small></div><p id="previewNote"></p></section>
 <section id="follow"><div class="row"><h2>Review queue</h2><small id="count"></small></div><div id="issues"></div></section></div>
 <section class="live" id="local"><div class="row"><div><h2>Perplexity Local</h2><p id="handoff"></p></div><button class="primary" draggable="true" id="drag" disabled>⠿ &nbsp; Drag to Perplexity ↗</button></div></section>
 <section id="qcPanel"><div class="row"><h2>QC findings</h2><small id="qcCount"></small></div><div id="qcList"></div></section>
 <section id="delivery"><div class="row"><h2>Delivery checks</h2><small id="versions"></small></div><div class="scroll"><table><thead><tr><th>Field</th><th>Target</th><th id="from">Before</th><th id="to">Current</th><th>Result</th></tr></thead><tbody id="fields"></tbody></table></div><p id="proof"></p></section>
-<section id="agent"><div class="row"><h2 id="agentTitle">Review summary</h2><small id="agentStatus"></small></div><p id="summary"></p><details class="live"><summary>Read the recorded recommendation · verify against measurements</summary><p id="notes"></p></details></section>
+<section id="agent"><div class="row"><h2 id="agentTitle">Review summary</h2><small id="agentStatus"></small></div><div id="story"></div><p id="summary"></p><details class="live"><summary>Read the recorded recommendation · verify against measurements</summary><p id="notes"></p></details></section>
 <h2 id="workspaces" class="spacer live">Workspaces</h2><div id="tools" class="tools"></div>
 <section id="trace"><div class="row"><h2>Execution history</h2><small>Newest first · local log</small></div><div id="events"></div></section>
 <p>For human review only. Measurements describe the recorded run. Verify source availability, sync and editorial intent before delivery.</p></main>
@@ -198,6 +217,7 @@ $('create').onclick=()=>startCase(false)
 const pairs=x=>x.pairs||(x.pair?{[x.pair.reference]:x.pair}:{})
 const range=fs=>{let groups=[];for(const f of fs){const last=groups.at(-1);if(last&&last[1]+1===f)last[1]=f;else groups.push([f,f])}return groups.map(([a,b])=>'F'+a+(b===a?'':'–'+b)).join(', ')}
 function seek(f){
+ $('context').hidden=true
  if(s?.qc_snapshot)for(const v of document.querySelectorAll('video'))v.pause()
  $('seek').value=f;const i=+$('seek').value
  $('frame').textContent='F'+i+(s.qc_snapshot?' · '+(i/s.assets[version].fps).toFixed(3)+' s':'')
@@ -279,6 +299,121 @@ async function preview(left,right,f=0){
  $('seek').hidden=!ids.length;$('seek').max=ids.length?Number.isFinite(max)?max:Math.max(100,f):0;seek(f);markFrames()
  $('previewNote').textContent=ids.length===2&&Number(s.assets[left].fps)!==Number(s.assets[right].fps)?'Different frame rates. Comparing frame indices, not synchronized time.':ids.length<2&&left!==right?'Comparison incomplete. Check proxy availability and frame rate.':!ids.length?'No inspected proxy yet. Open the desk or start a Local investigation.':f>max?'Frame outside proxy. Inspect the original.':'Confirm on the original at full resolution.'
 }
+let spanish=true,decoder
+function visualReport(x,review){
+ const pick=(es,en)=>spanish?es:en
+ const root=$('story')
+ root.replaceChildren()
+ root.lang=spanish?'es':'en'
+ const row=el('div','','row'),lang=el('button',pick('English','Español'))
+ lang.onclick=()=>{spanish=!spanish;visualReport(x,review)}
+ $('agentTitle').textContent=pick('Perplexity Local · Revisión guardada','Perplexity Local · Review saved')
+ $('agentStatus').textContent=review.decision==='hold'?pick('DETENER ENTREGA','HOLD'):pick('FALTA TU REVISIÓN','YOUR REVIEW NEEDED')
+ $('agent').querySelector('summary').textContent=pick('Leer dictamen original de Perplexity','Read original Perplexity review')
+ $('summary').hidden=true
+ const title=el('h2',pick('Qué revisar antes de entregar','What to check before delivery'))
+ row.append(title,lang)
+ const grid=el('div','','shots'),more=el('details',''),rest=el('div','','shots')
+ const cards=[],screens=x.screens,items=k=>screens[k]?.items||[]
+ const clock=f=>{const seconds=Math.floor(f/x.fps);return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
+ function add(f,label,action,kind,box,notes=[]){
+  if(!Number.isInteger(f)||f<0||f>=x.frames)return
+  const card=el('article','','shot'),thumb=el('div','','still'),canvas=el('canvas',''),time=el('span',clock(f)+'  ·  F'+f)
+  thumb.append(canvas,time)
+  const body=el('div','','copy'),button=el('button',pick('Ver momento →','View moment →'))
+  body.append(el('small',kind),el('h3',label),el('p',action),button)
+  if(notes.length){
+   const detail=el('details','')
+   detail.append(el('summary',pick('Pista del modelo · EN','Model lead')))
+   for(const note of notes)detail.append(el('p',note))
+   body.insertBefore(detail,button)
+  }
+  card.append(thumb,body)
+  button.disabled=!x.preview
+  button.onclick=()=>{
+   seek(f)
+   $('context').hidden=false
+   $('context').textContent=label+' · F'+f+' — '+action
+   $('viewer').scrollIntoView({block:'center'})
+   $('prev').focus({preventScroll:true})
+  }
+  cards.push({f,canvas,box})
+  ;(cards.length<=4?grid:rest).append(card)
+ }
+ const measured=pick('Señal medida','Measured signal'),guess=pick('Pista visual · por confirmar','Visual lead · unconfirmed')
+ if(x.dips?.length){
+  let best=0,left=0,max=0
+  x.dips.forEach((end,i)=>{
+   while(end-x.dips[left]>=x.fps)left++
+   if(i-left+1>max){max=i-left+1;best=x.dips[left]}
+  })
+  add(best,pick('¿Se traba el movimiento?','Does motion stutter?'),pick(x.dips.length+' cuadros se parecen mucho al anterior. Mira si la pausa fue intencional.',x.dips.length+' frames nearly repeat the previous one. Check whether the pauses were intentional.'),measured)
+ }
+ const groups=new Map()
+ for(const z of items('hallucination')){
+  const key=z.note.split(' · ')[0]
+  if(!groups.has(z.start))groups.set(z.start,new Set())
+  groups.get(z.start).add(key)
+ }
+ const types={Anatomy:pick('Anatomía','Anatomy'),Geometry:pick('Geometría','Geometry'),Wardrobe:pick('Vestuario','Wardrobe'),Props:pick('Objetos','Props')}
+ for(const [f,set] of groups){
+  const names=[...set].map(k=>types[k]||pick('Continuidad','Continuity'))
+  const action=set.has('Anatomy')?pick('Avanza cuadro a cuadro. ¿Las extremidades y los objetos se cruzan de forma natural?','Step through the shot. Do limbs and objects overlap naturally?'):
+   set.has('Wardrobe')?pick('Compara la ropa en el mismo plano. La luz puede cambiar el color aparente.','Compare clothing within the shot. Lighting can change apparent color.'):
+   set.has('Props')?pick('¿Aparece o desaparece un objeto? Comprueba si cambió el ángulo de cámara.','Did an object appear or vanish? Check for a camera angle change.'):
+   pick('Compara con los cuadros vecinos antes de marcar un error.','Compare nearby frames before flagging an error.')
+  add(f,names.join(' + '),action,guess,null,items('hallucination').filter(z=>z.start===f).map(z=>z.note))
+ }
+ for(const z of items('black').slice(0,4))add(z.start,pick('Imagen casi negra','Almost black picture'),pick('F'+z.start+'–'+z.end+' · Confirma si es un fundido o negro intencional.','F'+z.start+'–'+z.end+' · Check for an intentional fade or black.'),measured)
+ for(const z of items('safe').slice(0,3))add(z.start,pick('Texto cerca del borde','Text near the edge'),pick('Revisa el recuadro. ¿Hay letras que podrían cortarse?','Check the box for text that might be cut off.'),guess,z.box)
+ const simple={
+ color:['Cambio de color','Color shift','Compara ambos lados del corte. ¿El cambio es intencional?','Check both sides of the cut for an intentional change.'],
+ sound:['Revisar audio','Check sound','Escucha el original. La vista previa está silenciada.','Listen to the original. This preview is muted.'],
+ legal:['Niveles de video','Video levels','Confirma el rango de video antes de ajustar luces o sombras.','Confirm video range before adjusting highlights or shadows.'],
+ focus:['Posible desenfoque','Possible blur','Comprueba el foco en el sujeto.','Check focus on the subject.'],
+ pixels:['Puntos fijos','Fixed dots','Revisa a tamaño original.','Check at full resolution.'],
+ flash:['Destello','Flash','Avanza cuadro por cuadro para comprobar el corte.','Step through the edit.'],
+ flicker:['Luz inestable','Flicker','Comprueba si la luz parpadea.','Check for flickering light.'],
+ graphics:['Texto en pantalla','On-screen text','Verifica el texto en el original.','Check text on the original.']}
+ for(const [k,[es,en,a,b]] of Object.entries(simple)){
+  const z=items(k)[0]
+  if(z)add(z.start,pick(es,en),pick(a,b),measured+' · '+(screens[k].count??items(k).length))
+ }
+ const missing=Object.keys(screens).filter(k=>['failed','unavailable'].includes(screens[k].status))
+ const labels={sync:'sincronía de labios',brand:'marca',interview:'entrevista',hallucination:'continuidad visual',sound:'sonido',safe:'márgenes',graphics:'texto'}
+ root.append(row,el('p',pick('Selecciona un momento para verlo. Son ejemplos del análisis local. Las muestras de planos distintos pueden dar falsas alarmas.','Select a moment to preview it. These are examples from the local scan. Samples across shots can give false alarms.')),grid)
+ if(rest.children.length){
+  more.append(el('summary',pick('Ver otros momentos','More moments')+' ('+rest.children.length+')'),rest)
+  root.append(more)
+ }
+ const footer=el('p',pick('Sin verificar','Unchecked')+' · '+[...new Set([...missing,...(review.unread||[])])].map(k=>spanish?labels[k]||k:k).concat(pick('comparación con original, guion y requisitos de entrega','reference match, script and delivery specs')).join(', '),'limits')
+ root.append(footer)
+ if(decoder){decoder.removeAttribute('src');decoder.load()}
+ if(!x.preview||!cards.length)return
+ const v=decoder=document.createElement('video')
+ v.muted=true
+ let i=0
+ function load(){
+  if(v!==decoder)return
+  if(i<cards.length&&i>0&&cards[i].f===cards[i-1].f){queueMicrotask(v.onseeked);return}
+  if(i===cards.length){decoder=null;v.removeAttribute('src');v.load();return}
+  v.currentTime=Math.min((cards[i].f+.2)/x.fps,v.duration-.001)
+ }
+ v.onloadedmetadata=load
+ v.onseeked=()=>{
+  if(v!==decoder)return
+  const {canvas,box}=cards[i++]
+  const w=canvas.width=480,h=canvas.height=Math.round(480*v.videoHeight/v.videoWidth)
+  const c=canvas.getContext('2d')
+  c.drawImage(v,0,0,w,h)
+  if(box?.length===4){c.strokeStyle='#ffbf55';c.lineWidth=3;c.strokeRect(box[0]*w,box[1]*h,box[2]*w,box[3]*h)}
+  canvas.dataset.ready='1'
+  load()
+ }
+ v.onerror=()=>{if(decoder===v)footer.prepend(pick('Vista previa no disponible. ','Preview unavailable. '))}
+ v.src='proxy/'+encodeURIComponent(version)
+}
+
 function render(){
  const x=s.assets[version],base=x.parent||version,a=s.assets[base],review=s.review,locked=!!review
  $('name').textContent=s.name;$('label').textContent=(s.demo?'TRAINING':'PROJECT')+'   /   '+s.id+'   /   '+version
@@ -399,12 +534,12 @@ function render(){
  if(review)document.querySelector('.grid').after($('agent'))
  if(full){
   $('summary').textContent='Local picture and audio screens. OCR and visual continuity use samples. No reference, script or delivery target. Confirm on the original.'
-  $('agent').querySelector('details').open=locked
+  $('agent').querySelector('details').open=false
   if(locked)$('agent').querySelector('details').classList.remove('live')
   if(locked){
    if(s.review.unread?.length)$('summary').textContent+=' Not opened by the reviewer: '+s.review.unread.join(', ')+'.'
    $('agentTitle').textContent='Perplexity Local · QC report'
-   document.querySelector('.hero').after($('agent'))
+   document.querySelector('.hero').after($('agent'));visualReport(x,review)
    document.title='✓ Full Video QC · '+s.name
   }
   $('tools').hidden=$('workspaces').hidden=document.querySelector('a[href="#workspaces"]').hidden=true
@@ -441,6 +576,14 @@ $('drag').ondragstart=e=>{if(!healthy||$('drag').disabled)return e.preventDefaul
 $('print').onclick=()=>window.print()
 $('save').onclick=()=>{
  const copy=document.querySelector('main').cloneNode(true)
+ const originals=document.querySelectorAll('#story canvas')
+ copy.querySelectorAll('#story canvas').forEach((c,i)=>{
+  if(!originals[i].dataset.ready){c.remove();return}
+  const image=el('img','');image.src=originals[i].toDataURL('image/jpeg',.86);c.replaceWith(image)
+ })
+ copy.querySelectorAll('#story > details').forEach(d=>d.open=true)
+ const intro=copy.querySelector('#story > p')
+ if(intro)intro.textContent=spanish?'Ejemplos del análisis local. Comprueba cada pista en el video original.':'Local analysis examples. Check each lead against the original video.'
  if(s.qc_snapshot&&s.review)copy.querySelector('#agent details').classList.remove('live')
  copy.querySelectorAll('button,nav,.live,#err').forEach(n=>n.remove())
  copy.querySelectorAll('a').forEach(n=>n.removeAttribute('href'))
@@ -457,7 +600,7 @@ async function update(){
    healthy=true;$('err').textContent=''
    if(!s||t.review?.id!==s.review?.id||Object.keys(t.assets).length>Object.keys(s.assets).length)version=t.review?.id||Object.keys(t.assets).at(-1)
    s=t;if(!s.assets[version]||(!key&&!s.review&&!s.assets[version].parent))version=Object.keys(s.assets)[0]
-   const completed=key&&s.qc_snapshot&&s.review&&!$('agent').querySelector('details').open
+   const completed=key&&s.qc_snapshot&&s.review&&!$('story').childElementCount
    render();key=next
    if(completed)$('agent').scrollIntoView({block:'start'})
   }
