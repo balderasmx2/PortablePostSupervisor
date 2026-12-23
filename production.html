@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Production intake · Post Supervisor</title>
+<title>Portable Post Supervisor · Local review</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#0c1013;color:#eff5f5;font:15px/1.55 system-ui,sans-serif;max-width:1240px;padding:0 4vw 60px;--edge:#2b383e;--mint:#89ead2}header,.bar,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{padding:19px 0;border-bottom:1px solid var(--edge);margin-bottom:38px}b{font-size:17px}small,.tag{font:12px/1.65 monospace;letter-spacing:.06em;color:var(--mint);text-transform:uppercase}a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}button,select{color:white;font:inherit;background:#1b272e;padding:10px 15px;border:1px solid #3c4d54;border-radius:7px;cursor:pointer}button:hover,select:hover{border-color:var(--mint)}.primary{background:var(--mint);color:#09231f;font-weight:700;padding:13px 21px}button:disabled{opacity:.55;cursor:wait}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.045em;line-height:1.2}h2{font-size:21px}p,.muted{color:#a6b7bf;max-width:700px}.panel{border:1px solid var(--edge);background:#131b20;border-radius:14px;padding:22px;margin-top:20px}.cols{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}.row{border-top:1px solid var(--edge);padding:15px 0;overflow-wrap:anywhere}.role{display:grid;grid-template-columns:minmax(0,1fr) 155px;gap:14px;align-items:center}.warn,#error{color:#ffbb87}#error,#busy{position:sticky;top:0;background:#172128;z-index:1}#error:not(:empty),#busy:not(:empty){padding:14px;margin:12px 0}#drag{width:100%;cursor:grab;margin:12px 0}#advice,pre{white-space:pre-wrap;overflow-wrap:anywhere}pre{font:13px/1.6 monospace;background:#0c1216;padding:14px;max-height:370px;overflow:auto}summary{cursor:pointer;color:var(--mint)}.detail{padding-top:8px;font-size:14px;color:#bfcdd1}#list button{font-size:13px;padding:6px 12px}aside{position:sticky;top:14px}.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.types p{margin-top:8px}.status{color:#a6b7bf;font:12px monospace}#log{font-size:13px;overflow-wrap:anywhere}hr{border:0;border-top:1px solid var(--edge);margin:20px 0}[hidden]{display:none!important}@media(max-width:850px){.cols{grid-template-columns:minmax(0,1fr)}aside{grid-row:1;position:static}.role{grid-template-columns:minmax(0,1fr) 120px}.panel{padding:16px}}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:26px 0}
@@ -10,12 +10,112 @@
 #groups{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 20px}#groups button{font:12px monospace;padding:8px}#groups button[aria-pressed=true]{color:#09231f;background:var(--mint)}
 #strip{position:sticky;bottom:0;background:#131b20;padding:13px 0;border-top:1px solid var(--edge)}#busy{overflow-wrap:anywhere;color:var(--mint)}#guide{margin:15px 0}#start:disabled{cursor:default;opacity:.45}
 @media(max-width:940px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){.tiles{grid-template-columns:1fr}.tile{gap:6px;padding:16px}.tile svg{display:none}}
+body{max-width:1440px;padding:0 clamp(20px,5vw,80px) 40px;background:radial-gradient(ellipse at 70% 0,#12222b,transparent 58%),#0a0f14;min-height:100vh}
+header{margin-bottom:0;padding:18px 0}header b{display:flex;align-items:center;letter-spacing:-.5px;font-size:19px;gap:12px}
+header nav small{font-size:11px}header svg{width:34px;height:34px}
+#resultHead,#step{margin-top:30px}
+.hero{display:grid;grid-template-columns: .94fr 1.06fr;align-items:center;gap:5%;padding:clamp(28px,4vw,64px) 0}
+.intro small{font-size:11px;letter-spacing:.13em}
+.intro h1{font-size:clamp(42px,4.7vw,72px);line-height:1.04;margin:14px 0 18px;letter-spacing:-.057em}
+em{font-style:normal;color:var(--mint)}
+.intro p{color:#bfccd6;font-size:clamp(15px,1.25vw,18px);max-width:490px}
+.buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+#how{background:transparent}button{font-weight:550}button:focus-visible,a:focus-visible{outline:3px solid #ffd2a8;outline-offset:3px}
+.note{color:#92a5b5;font-size:13px;margin-top:10px}
+.player{background:#101920;border:1px solid #34434d;border-radius:15px;overflow:hidden;box-shadow:0 20px 54px #0004}
+.slate,.slate small{font:11px/1.5 monospace;color:#c5d1da;letter-spacing:.05em}.slate{padding:13px 18px}
+.scene{position:relative;isolation:isolate;overflow:hidden}.scene svg{display:block;width:100%}
+.scene span{position:absolute;font:10px monospace;letter-spacing:.08em;background:#071019bd;border:1px solid #ffffff26;padding:5px 9px;border-radius:4px;bottom:12px}
+.left{left:12px}.right{right:12px}
+#split{position:absolute;height:100%;top:0;left:50%;width:2px;background:white;box-shadow:0 0 5px #0006;transform:translateX(-50%)}
+#split i{color:#0a0f14;background:white;font:700 19px/34px system-ui;text-align:center;border-radius:100%;position:absolute;width:34px;top:40%;left:1px;transform:translate(-50%,-50%);box-shadow:0 1px 8px #0004}
+#slider{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:ew-resize}
+.scene:focus-within{outline:3px solid var(--mint);outline-offset:-3px}
+.caption{display:flex;align-items:center;gap:12px;padding:14px 16px;font-size:14px;flex-wrap:wrap}
+.caption strong{color:#ffc182;background:#34271e;padding:4px 7px;border-radius:4px;font:12px monospace}
+.hint{margin-left:auto;color:#99aebd;font-size:12px}
+.heading{border-top:1px solid var(--edge);padding-top:25px}
+.heading h2{font-size:24px;letter-spacing:-.8px;margin:0}
+#resume button{font-size:13px;color:var(--mint);padding:7px 12px;background:#111c22}
+.tiles{grid-template-columns:repeat(5,minmax(0,1fr));margin:20px 0;gap:12px}
+.tile{padding:18px 16px;border-color:#293741;background:#121b23;gap:10px}
+.tile b{font-size:17px;line-height:1.2;letter-spacing:-.3px}.tile span{font-size:14px;line-height:1.5}
+.tile svg{display:block;stroke:var(--accent,#89ead2);background:color-mix(in srgb,var(--accent,#89ead2) 10%,transparent);padding:9px;width:42px;height:42px;border-radius:11px;stroke-linejoin:round;stroke-linecap:round}
+.tile small{font-size:10px;color:var(--accent,#89ead2)}
+#task-delivery{--accent:#93beff}#task-compare{--accent:#c2acff}#task-audio{--accent:#ffb68c}#task-documents{--accent:#efc980}
+dialog{background:#14202a;border:1px solid #41505b;color:white;padding:28px;width:min(520px,93vw);border-radius:18px}dialog::backdrop{background:#020608cf}
+dialog h2{margin:20px 0}dialog p{margin-bottom:18px;color:#bdccd7}dialog b{font-size:15px;color:white}
+@media(max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.hint{display:none}.hero{gap:3%}.caption{font-size:13px}.buttons button{font-size:14px;padding:11px 13px}}
+@media(max-width:880px){.hero{grid-template-columns:1fr;gap:24px}.intro h1 br{display:none}.intro p{max-width:650px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hint{display:block}.player{width:100%}.intro h1{font-size:clamp(36px,6vw,52px)}}
+@media(max-width:560px){.tiles{grid-template-columns:1fr}.tile{display:grid;grid-template-columns:46px 1fr;gap:7px 13px}.tile svg{grid-row:1/4}.tile small{margin:0}.hint,.slate span{display:none}.heading h2{font-size:21px}.intro small{font-size:10px}.caption{gap:7px;padding:12px}.slate{padding:10px}.scene span{font-size:9px;padding:4px}.buttons{gap:8px}.buttons button{font-size:13px;padding:11px}.intro h1{font-size:36px}header b{font-size:16px}header nav small{font-size:10px}}
+.tile span{font-weight:400}
+@media(min-width:881px){
+.intro h1{font-size:clamp(33px,3.9vw,56px);margin:10px 0 14px}
+.hero{padding:32px 0}.heading{padding-top:20px}.buttons{margin-top:17px}
+.tile{gap:7px}.tile svg{margin-bottom:5px}
+}
+@media(min-width:1101px) and (max-height:820px){
+header{padding:12px 0}.hero{padding:18px 0}.intro p{font-size:15px}.caption,.slate{padding:9px 14px}
+.tiles{margin-top:13px}.tile{padding:14px}.tile svg{width:34px;height:34px;padding:6px}.heading{padding-top:14px}}
+@media(min-width:581px) and (max-width:880px){.hero{gap:18px}.player{max-width:540px}.tile{padding:14px}.slate,.caption{padding:8px 13px}}
 </style>
-<header><b><span class="tag">▣ &nbsp;</span> Portable Post Supervisor</b><nav><small>● Local only</small><a id="desk" href="overview">Video dashboard ↗</a></nav></header>
+<header><b><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#89ead2"/><path d="M8 15V9h7m6 0h7v6M8 21v6h7m6 0h7v-6m-15-3 4 4 7-9" stroke="#0b191e" stroke-width="2.4" fill="none"/></svg> Portable Post Supervisor</b><nav><small>● Local only</small><a id="desk" href="overview">Video dashboard ↗</a></nav></header>
 <main>
-<section id="home" hidden><small>Workspace &nbsp; / &nbsp; New case</small><h1>What do you want to do today?</h1>
-<p>Pick a task to see what you need. Your files stay on this workstation.</p>
-<div class="tiles" id="tiles"></div><div id="resume"></div></section>
+<section id="home" hidden>
+<div class="hero">
+<div class="intro">
+<small>Local quality control for video editors</small>
+<h1>Is your cut ready<br> for <em>delivery?</em></h1>
+<p>Post Supervisor checks your edit against the reference, script and delivery specs. Perplexity Local investigates issues, tests repairs on a copy and flags the frames you need to review.</p>
+<div class="buttons"><button class="primary" id="task-demo">▷ &nbsp; Try the Summit demo</button><button id="how">How it works</button></div>
+<div class="note">Synthetic footage included · No files needed</div>
+</div>
+<div class="player">
+<div class="bar slate"><small>SUMMIT &nbsp; / &nbsp; DEMO ILLUSTRATION</small><span>F093 &nbsp;·&nbsp; 24 FPS</span></div>
+<div class="scene">
+<svg viewBox="0 0 640 276" role="img" aria-label="Illustration of the Summit example. Move the divider to compare the red reference gondola with the blue candidate.">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#546496"/><stop offset=".38" stop-color="#f9977c"/><stop offset=".66" stop-color="#ffce85"/></linearGradient>
+<linearGradient id="hill" x2=".2" y2="1"><stop stop-color="#37506a"/><stop offset="1" stop-color="#0d2034"/></linearGradient>
+<clipPath id="wipe"><rect id="clip" width="320" height="276"/></clipPath>
+<path id="fir" d="M0 0l-4 11 2-1-5 11 3-2-6 14h20L4 19l3 2-5-11 2 1Z"/>
+<g id="car">
+<path d="M296 83l48 9m-25-4v30h-13v11" stroke="#182438" stroke-width="7" fill="none"/>
+<circle cx="299" cy="83" r="5" fill="#132130"/><circle cx="339" cy="91" r="5" fill="#132130"/>
+<path d="M256 133l10-11h109l10 11 6 53-15 27H265l-15-27Z" stroke="#201c2e" stroke-width="4" fill="currentColor"/>
+<path d="M258 179l4-40h116l5 40Z" fill="#13233a"/><path d="M265 142h38l-36 32h-5zm52 0h46l-38 32h-44Z" fill="#34475a"/>
+<path d="M287 138v42m65-42v42" stroke="currentColor" stroke-width="6"/>
+<path d="M265 126h110l5 7H260Z" fill="#fff" opacity=".32"/><path d="M254 184l13 25h108l12-25-22 17h-76Z" opacity=".24"/>
+<text x="336" y="201" font-family="monospace" font-size="17" fill="white">07</text>
+</g>
+</defs>
+<path fill="url(#sky)" d="M0 0h640v276H0z"/>
+<circle cx="475" cy="107" r="54" fill="#ffdb97" opacity=".28"/><circle cx="475" cy="107" r="44" fill="#ffedb3"/>
+<path d="M0 60h98l16 5h76L0 70zm340-28h80l28 6H296zm216 47h84v6H531z" fill="#ffd6b5" opacity=".55"/>
+<path d="M0 166l77-44 36 6 90-50 83 58 50-10 60 19 82-35 21 7 79-46 62 39v166H0Z" fill="#ad6271"/>
+<path d="M133 117l70-39 58 41-50-24-8 12-7-11-33 21 7-11zm379-8 66-38 44 28-46-16-9 10-7-2Z" fill="#fac29d"/>
+<path d="M0 137l42-24 99 49 67-25 66 35 52-6 45 15 68-27 42 8 100-44 59-12v170H0Z" fill="#65445e"/>
+<path d="M0 144l82 25 46 17 137-24 130 51 148-54 97-12v129H0Z" fill="url(#hill)"/>
+<g id="forest" fill="#101e31"></g>
+<path d="M0 23l640 128M0 29l640 128" stroke="#172334" stroke-width="3"/>
+<use href="#car" color="#3059ed"/><use href="#car" color="#ee4c2c" clip-path="url(#wipe)"/>
+</svg>
+<span class="left">REFERENCE</span><span class="right">CANDIDATE</span>
+<div id="split"><i>‹ ›</i></div>
+<input type="range" min="0" max="100" value="50" id="slider" aria-label="Reference and candidate wipe">
+</div>
+<div class="caption"><strong>F089–097</strong><span>Gondola changed color</span><span class="hint">↔ Drag to compare</span></div>
+</div>
+</div>
+<div class="bar heading"><h2>What do you want to do today?</h2><div id="resume"></div></div>
+<div class="tiles" id="tiles"></div>
+</section>
+<dialog id="guideBox"><div class="bar"><small>From import to review</small><button id="closeGuide" aria-label="Close">✕</button></div>
+<h2>Your local post-production assistant</h2>
+<p><b>1. Choose a task.</b> Add only the files it asks for. Studio measures them locally and saves the results with the case.</p>
+<p><b>2. Ask Perplexity Local.</b> Drag the task to Local chat and press Send. The agent chooses which evidence to inspect and explains what needs attention.</p>
+<p><b>3. Review the findings.</b> Open Video dashboard for detailed checks on a master. Supported repairs create a separate candidate. Compare the frames and decide what to deliver.</p>
+<button class="primary" id="guideDemo">Try the demo →</button></dialog>
 <section id="step" hidden><button id="back">← All tasks</button><div class="panel"><small>01 &nbsp; / &nbsp; Choose inputs</small><h2 id="title"></h2><p id="guide"></p><button id="pick" class="primary">＋ Add files &amp; folders</button><p class="detail">Top level only · Up to 24 videos · Your previous case stays saved.</p></div></section>
 <div id="resultHead" hidden class="bar"><div><small id="case"></small><h1 id="name">Production intake</h1></div><button id="new">＋ New workflow</button></div>
 <div id="error" role="alert"></div><div id="busy" role="status"></div>
@@ -36,17 +136,37 @@ const tasks={
  demo:['Try the Summit demo','See why a technically compliant spot can still need an editor.','No files needed','Open the synthetic six-second spot. Drag the review task to Perplexity Local to investigate the master, plate and missing script line.','M3 3h18v18H3Z M10 8l6 4-6 4Z']
 }
 function home(){
- mode='home';selection=null;$('home').hidden=false
+ window.scrollTo(0,0);mode='home';selection=null;$('home').hidden=false
  for(let id of ['step','draft','current','resultHead'])$(id).hidden=true
  $('error').textContent='';$('resume').replaceChildren()
- if(state.production){let b=add($('resume'),'button','Resume case · '+state.id+' →');b.onclick=()=>{mode='result';render(state)}}
+ if(state.production){let b=add($('resume'),'button','Resume · '+state.id+' →');b.onclick=()=>{mode='result';render(state)}}
 }
 function choose(k){
- goal=k;mode='pick';$('home').hidden=true;$('step').hidden=false
+ window.scrollTo(0,0);goal=k;mode='pick';$('home').hidden=true;$('step').hidden=false
+ $('step').querySelector('.detail').textContent=k==='demo'?'No files needed · Opens the video dashboard':'Top level only · Up to 24 videos · Your previous case stays saved.'
+ $('step').querySelector('small').textContent=k==='demo'?'Guided demo · 6 seconds at 24 fps':'01 / Choose inputs'
  $('title').textContent=tasks[k][0];$('guide').textContent=tasks[k][3]
  $('pick').textContent=k==='demo'?'Open Summit demo →':'＋ Add files & folders'
 }
+for(let i=0;i<130;i++){
+ const tree=document.createElementNS('http://www.w3.org/2000/svg','use')
+ const x=i*5, size=.6+.55*Math.sin(27*i)+Math.abs(x-320)/380
+ tree.setAttribute('href','#fir')
+ tree.setAttribute('transform','translate('+x+' '+(276-26*size)+') scale('+size+')')
+ $('forest').append(tree)
+}
+$('slider').oninput=()=>{
+ let pos=Number($('slider').value)
+ $('split').style.left=pos+'%'
+ $('clip').setAttribute('width',pos*6.4)
+ $('slider').setAttribute('aria-valuetext',pos+'% reference, '+(100-pos)+'% candidate')
+}
+$('how').onclick=()=>$('guideBox').showModal()
+$('closeGuide').onclick=()=>$('guideBox').close()
+$('guideDemo').onclick=()=>{$('guideBox').close();choose('demo')}
+$('task-demo').onclick=()=>choose('demo')
 for(const [k,[name,desc,inputs,guide,path]] of Object.entries(tasks)){
+ if(k==='demo')continue
  let b=add($('tiles'),'button','','tile');b.id='task-'+k
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'
  add(b,'b',name);add(b,'span',desc);add(b,'small',inputs+' →');b.onclick=()=>choose(k)
