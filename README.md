@@ -4,6 +4,234 @@
 
 Portable Post Supervisor gives Perplexity Portable Computer Local a set of inspection and repair tools. The agent decides what to measure, whether to render a separate copy and what the editor needs to see. The operator keeps the originals and makes the final call.
 
+[Try Summit](#contest-demo) · [Install on Linux](#run-on-linux) · [Use your own footage](#review-your-own-footage) · [Feature list](#feature-list)
+
+## What goes in and what comes out
+
+| Workflow | Start with | Get back |
+| --- | --- | --- |
+| [Media management](STANDARD.md) | Mixed clips, stems or image sequences | Format groups, duplicate and gap flags, standardized copies |
+| [Video QC](#full-video-qc) | One video | A visual report with frame jumps for motion, picture and sound issues |
+| [Broadcast & delivery](#repair-choice) | Master and searchable spec sheet | Failures tied to spec pages, plus a rechecked copy for supported fixes |
+| [Audio & dialogue](#voice-workflow) | Mix, stems, script or interview questions | Audio warnings, cleanup previews, unmatched lines and transcript quotes |
+| [Text, graphics & continuity](QC_GUIDE.md) | Subtitles, graphics, brand rules or a shot | Reading-speed flags, text near edges and possible continuity errors |
+| [Editorial intelligence](RECONFORM.md) | Timeline exports, clip logs or two cuts | Change list, source ranges, missing handles and VFX lineup |
+| [Agentic conform](CONFORM.md) | Originals and a supported single-track edit | Edit proxies, UHD pulls, online XML/EDL and vendor packages |
+| [VFX review & finishing](VENDOR.md) | Plate, vendor return and client notes | Wipe and difference views, annotated frames and a draft final request |
+| [Color science](COLOR.md) | Aligned SDR shots and a selected region | Measured grade trials, a tracked preview and layered EXR files |
+| [Reporting](#local-interface) | Case measurements and agent recommendation | Visual dashboard, offline HTML, printable report and audit trail |
+
+### Summit demo · Before and after
+
+Perplexity Local chose a combined delivery and motion repair, then compared the copy with the master and reference. These are measurements from the synthetic Summit rehearsal on a Dell GB10.
+
+| Check | Original master | Repaired copy |
+| --- | --- | --- |
+| Delivery requirements met | 4 of 10 | **10 of 10** |
+| Picture | MP4 · H.264 | MOV · ProRes 422 HQ |
+| Sound | AAC · 44.1 kHz | PCM · 24-bit · 48 kHz |
+| Program loudness | −9.4 LUFS | **−23.0 LUFS** |
+| Near-repeats flagged | 11 of 144 frames | **0 of 144** |
+
+**Would you ship it?** At frames 89–97 the gondola is red in the reference and blue in both the master and the copy. The transcript also misses “Book your tickets today.” Check the color, listen to the spot and inspect the rebuilt motion before release. [Replay the comparison](DEMO.md#offline-summit-comparison).
+
+## Feature list
+
+Expand a department for individual tools. Some checks need a reference, sidecar, local model or manual selection. An unavailable check stays unresolved. The editor makes the release decision.
+
+<details>
+<summary><strong>01 · Media management</strong></summary>
+
+- **Media inventory** — group files by resolution, frame rate, codec and audio format.
+- **Offline media detective** — compare timeline references with registered filenames and suggest possible matches.
+- **Duplicate detection** — identify identical registered videos by file hash.
+- **Missing frame detection** — flag gaps in numbered image sequences.
+- **Naming standardization** — generate consistent project and version names.
+- **Frame size and FPS standardization** — flag mismatches and convert supported copies to a common target.
+- **Timecode inspection** — check source starts and identify assigned timecodes.
+- **File integrity verification** — compare recorded hashes before using originals.
+- **Image sequence inspection** — inventory numbered EXR, DPX, TIFF and PNG files. Pixel QC is separate.
+- **Batch media processing** — scan groups and export standardized media with relink data.
+
+[Batch standards](STANDARD.md)
+
+</details>
+
+<details>
+<summary><strong>02 · Video quality control</strong></summary>
+
+- **Full Video QC** — scan a single clip and send the saved findings to Perplexity Local.
+- **Black frame detection** — locate near-black intervals, including heads and tails.
+- **Flash frame detection** — flag isolated picture changes.
+- **Dead and hot pixel detection** — sample native frames for persistent extreme pixels.
+- **Flicker detection** — find oscillating brightness.
+- **Focus QC** — highlight local sharpness loss.
+- **Color continuity** — flag abrupt brightness and color balance changes across cuts.
+- **Legal video levels** — screen nominal luma and chroma ranges. Confirm source range before correction.
+- **Duplicate and near-duplicate frames** — locate possible holds in decoded picture.
+- **Stutter detection** — check whether low-motion frames recur at regular intervals.
+- **Timing drift detection** — compare frame mappings and timestamps against another version.
+- **Optical flow repair** — rebuild eligible periodic holds in a separate repair workflow. Check for intentional holds first.
+- **Visual findings** — jump from a thumbnail to the approximate frame in the muted preview.
+
+[Full Video QC](#full-video-qc) · [Screen limits](QC_GUIDE.md)
+
+</details>
+
+<details>
+<summary><strong>03 · Broadcast &amp; delivery</strong></summary>
+
+- **Technical PDF reader** — extract recognized requirements from searchable PDF or TXT and cite the source page.
+- **Custom delivery profiles** — derive a case-specific checklist from the supplied spec. Confirm ambiguous rules manually.
+- **Codec and container verification** — compare wrapper and video encoding with the requested format.
+- **Resolution and frame rate compliance** — check raster, scan type and cadence.
+- **Audio format compliance** — check codec, layout, sample rate and PCM depth.
+- **Loudness and true peak analysis** — measure integrated LUFS and peak headroom.
+- **Automatic loudness adjustment** — apply bounded gain when headroom permits.
+- **ProRes transcoding** — create supported ProRes 422 HQ delivery copies.
+- **Delivery repair** — choose delivery, motion or both according to the case.
+- **Before/after verification** — remeasure the candidate, verify timestamps and check audio against the planned transformation.
+- **Delivery reports** — show corrected, failed and unresolved requirements.
+
+[Repair limits](#boundaries) · [Repair choices](#repair-choice)
+
+</details>
+
+<details>
+<summary><strong>04 · Audio &amp; dialogue</strong></summary>
+
+- **Audio stem inspection** — compare duration, channel layout and sample rates.
+- **Silence detection** — locate sustained quiet sections.
+- **Hum, click and noise detection** — screen mains tones, isolated impulses and sustained noise.
+- **Audio cleanup preview** — audition a separate WAV before deciding on a fix.
+- **Lip sync estimation** — compare a marked mouth region with audio changes for a stationary speaker.
+- **Local Whisper transcription** — create timed speech evidence on the workstation.
+- **Script vs. dialogue verification** — compare required phrases with recorded speech.
+- **Missing dialogue detection** — flag unmatched lines for listening. Recognition can miss words.
+- **Interview question coverage** — connect questions to timed transcript quotes.
+
+[Voice workflow](#voice-workflow)
+
+</details>
+
+<details>
+<summary><strong>05 · Text, graphics &amp; continuity</strong></summary>
+
+- **Subtitle QC** — inspect SRT and WebVTT timing, overlap and duration.
+- **Subtitle reading speed** — check characters per second, line count and length.
+- **Spelling verification** — flag possible errors using installed Hunspell dictionaries.
+- **OCR text inspection** — sample on-screen words and check required names, dates and prices.
+- **Title safe areas** — flag recognized text near picture edges.
+- **Brand compliance** — check required words and sample colors in a defined region.
+- **Logo checks** — match a supplied same-size template.
+- **Face and privacy screening** — flag possible faces for human review.
+- **AI hallucination screening** — compare selected frames of one shot with a local vision model.
+- **Wardrobe continuity** — flag possible clothing changes.
+- **Prop continuity** — flag objects that appear, disappear or change.
+- **Anatomy and geometry screening** — flag unusual limbs, overlaps and spatial relationships.
+
+Vision uses sparse samples. Changes in angle, light or visibility can trigger false alarms. Inspect adjacent original frames before calling a defect.
+
+[Inputs and sampling limits](QC_GUIDE.md)
+
+</details>
+
+<details>
+<summary><strong>06 · Editorial intelligence</strong></summary>
+
+- **EDL inspector** — read simple CMX edit events and source references.
+- **XML and FCPXML inspector** — inspect supported clips and source ranges.
+- **OTIO inspection** — inventory timeline references for review.
+- **AAF inspector** — identify component offsets and filler for review.
+- **ALE inspector** — check names, tapes and declared durations against timecodes.
+- **Change list** — list added, removed, moved, extended and trimmed shots.
+- **Cut comparison** — compare old and new edit positions.
+- **VFX shot list** — identify shots and their source ranges.
+- **VFX lineup** — match shots across supported revisions and flag ambiguous matches.
+- **Speed ramp calculator** — estimate source frames, holds and skips. Verify sampling in the NLE.
+- **Handle calculator** — measure available head and tail frames.
+- **Reconform analysis** — identify new cuts extending beyond previous pulls.
+- **Source range verification** — check supported cuts against registered source limits.
+
+[Reconform guide](RECONFORM.md)
+
+</details>
+
+<details>
+<summary><strong>07 · Agentic conform</strong></summary>
+
+- **Edit proxy generation** — prepare lightweight editorial copies from originals.
+- **ProRes Proxy** — export 1280 × 720, 10-bit 4:2:2 MOV files.
+- **Timecode assignment** — assign a provisional start when source timecode is missing.
+- **Original media relinking** — match edits to registered originals and export interchange files for the editor to relink.
+- **UHD selects** — pull 3840 × 2160 ProRes HQ clips from the originals.
+- **Picture stringouts** — export XML and EDL stringouts for common-rate batches.
+- **Automatic handles** — add requested frames up to source boundaries and flag shortages.
+- **VFX pull lists** — record source IDs, edit ranges and extra frames.
+- **Vendor turnover packages** — package plates and supporting shot data.
+- **External HDR processing queue** — export a CSV work list for the colorist. HDR conversion happens externally.
+
+Conform supports straight picture cuts with matching rates. Confirm the interchange in your editing application.
+
+[Conform guide](CONFORM.md)
+
+</details>
+
+<details>
+<summary><strong>08 · VFX review &amp; finishing</strong></summary>
+
+- **Before/after comparison** — review the plate and vendor return at the same frame.
+- **Interactive wipe** — drag the divider over the image.
+- **Split screen** — view both versions side by side.
+- **Onion skin** — blend versions to inspect alignment.
+- **Difference matte** — visualize changed pixels.
+- **Heatmap** — highlight the distribution of changes.
+- **LUT preview** — audition a viewing transform during review.
+- **Region comparison** — flag edits outside a marked rectangle.
+- **Frame annotations** — draw notes on the submission over a frame range.
+- **Client notes verification** — check structured text and change requests against the revision.
+- **Human approval records** — log local operator decisions.
+- **Final delivery requests** — draft a request after creative approval. Sending remains manual.
+
+[Shot tools](SHOT_TOOLS.md) also cover wire, sensor dust, beauty and reflection cleanup, screen replacement, object lock, grain matching and focal length estimation. See [VFX review](VENDOR.md) and [Greybox prep](GREYBOX.md).
+
+</details>
+
+<details>
+<summary><strong>09 · Color science</strong></summary>
+
+- **OpenColorIO / ACEScg** — convert declared supported SDR inputs to floating-point ACEScg.
+- **Reference color matching** — compare two aligned shots.
+- **Regional color measurements** — measure a selected area and verify protected pixels on EXR export.
+- **Exposure matching** — compare brightness in stops.
+- **Contrast matching** — compare relative luminance variation.
+- **Saturation matching** — compare channel spread.
+- **Highlight clipping protection** — reject trials that increase out-of-range preview pixels.
+- **Iterative agentic grading** — let Perplexity propose up to three measured trials.
+- **Automatic rollback** — keep the previous result when a trial fails the improvement criteria.
+- **Temporal exposure stabilization** — reduce short-term exposure variation on supported tracked or fixed regions.
+- **Layered EXR export** — save result, source, reference, signed difference and matte.
+
+[Color workflow and limits](COLOR.md)
+
+</details>
+
+<details>
+<summary><strong>10 · Reporting</strong></summary>
+
+- **Visual QC dashboard** — see the decision, examples and remaining uncertainties.
+- **Clickable frame findings** — jump to a flagged moment in the viewer.
+- **Perplexity recommendations** — read the recorded decision and next actions.
+- **Executive HTML reports** — save an offline summary with loaded thumbnails for Full Video QC.
+- **PDF printing** — use the browser’s print dialog.
+- **CSV / JSON exports** — take supported shot lists, measurements and recipes into other tools.
+- **Audit ZIP** — collect case evidence for private review.
+- **Execution history** — trace tool actions, versions and results.
+
+Reports may contain thumbnails, local paths and document excerpts. Review them before sharing.
+
+</details>
+
 ## Import a production
 
 Launch with `bash launch.sh`. Pick a task before choosing files.
