@@ -58,6 +58,25 @@ dialog h2{margin:20px 0}dialog p{margin-bottom:18px;color:#bdccd7}dialog b{font-
 header{padding:12px 0}.hero{padding:18px 0}.intro p{font-size:15px}.caption,.slate{padding:9px 14px}
 .tiles{margin-top:13px}.tile{padding:14px}.tile svg{width:34px;height:34px;padding:6px}.heading{padding-top:14px}}
 @media(min-width:581px) and (max-width:880px){.hero{gap:18px}.player{max-width:540px}.tile{padding:14px}.slate,.caption{padding:8px 13px}}
+
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 0}
+#stats div{padding:14px 18px;background:#141f28;border:1px solid var(--edge);border-radius:12px}
+#stats div:nth-child(2) small{color:#9dbfff}#stats div:nth-child(3) small{color:#cfbaff}#stats div:nth-child(4) small{color:#ffbc89}
+#stats b{display:block;font:600 27px/1.3 system-ui}
+#stats small{font-size:11px}#resultHead h1{font-size:34px}
+#search{border:1px solid #374a57;color:white;background:#0c131a;border-radius:8px;font:14px system-ui;padding:12px;width:100%;margin:4px 0 14px}
+#list .row{padding:16px 0}#list .row b{font-size:15px;font-weight:600}
+#list .row small{font-size:11px}#list .detail{font:13px/1.6 monospace;padding:5px 0;color:#acc0d0}
+#list .status{background:#26323a;padding:3px 7px;border-radius:5px}#list .row[data-status=measured] .status{color:var(--mint);background:#19312c}
+#list summary{font-size:12px;color:#a9b9c9}
+#groups button[aria-pressed=true]{background:#21453e;color:var(--mint);border-color:#4f9484}
+#log div{padding:9px 0;border-bottom:1px solid var(--edge)}#log{max-height:185px;overflow:auto}
+#current aside{background:linear-gradient(150deg,#132c2c,#141f28 48%);border-color:#325253;max-height:calc(100vh - 48px);overflow:auto;overflow-wrap:anywhere}
+#current aside h2{margin:8px 0 12px}
+#scope{max-width:100%}#advice{font-size:14px;line-height:1.65}
+#quick{margin-bottom:12px}#quick button{font-size:12px;padding:6px 10px}#quick button[aria-pressed=true]{color:#091914;background:var(--mint)}
+@media(max-width:850px){#stats{gap:8px}#stats div{padding:10px}#stats small{font-size:10px}#current aside{max-height:none}#current aside hr{margin:10px 0}}
+@media(max-width:570px){#stats{grid-template-columns:1fr 1fr}}
 </style>
 <header><b><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#89ead2"/><path d="M8 15V9h7m6 0h7v6M8 21v6h7m6 0h7v-6m-15-3 4 4 7-9" stroke="#0b191e" stroke-width="2.4" fill="none"/></svg> Portable Post Supervisor</b><nav><small>● Local only</small><a id="desk" href="overview">Video dashboard ↗</a></nav></header>
 <main>
@@ -120,9 +139,9 @@ header{padding:12px 0}.hero{padding:18px 0}.intro p{font-size:15px}.caption,.sla
 <div id="resultHead" hidden class="bar"><div><small id="case"></small><h1 id="name">Production intake</h1></div><button id="new">＋ New workflow</button></div>
 <div id="error" role="alert"></div><div id="busy" role="status"></div>
 <section hidden id="draft" class="panel"><small>New case &nbsp; / &nbsp; Step 2</small><h2>Confirm file roles</h2><p>Check suggestions before continuing. Choose Skip for unrelated files.</p><div id="roles"></div><nav id="strip"><button id="cancel">Cancel</button><span id="hint"></span><button class="primary" id="start">Start local scan →</button></nav></section>
-<section id="current" hidden><p id="scope"></p><div class="cols">
-<div class="panel"><div class="bar"><h2 id="count"></h2><a href="report">Review ZIP ↓</a></div><p id="summary"></p><div id="groups"></div><div id="list"></div></div>
-<aside class="panel"><small>Perplexity &nbsp; / &nbsp; Local</small><h2 id="headline">Review this case</h2><div id="handoff"><p>Drag the button to Local chat and press Send. The task includes the local command and case ID. Media stays here.</p><button id="drag" class="primary" draggable="true">⠿ &nbsp; Drag to Perplexity ↗</button><details><summary>Show task</summary><pre id="task"></pre></details></div><div id="advice"></div><hr><small>Activity</small><div id="log"></div><hr><p>Human review required. Intake never renders or clears a delivery.</p></aside></div></section>
+<section id="current" hidden><p id="scope"></p><div id="stats"></div><div class="cols">
+<div class="panel"><div class="bar"><h2 id="count"></h2><a href="report">Review ZIP ↓</a></div><p id="summary"></p><input type="search" id="search" placeholder="Find a file, ID, codec or role…" aria-label="Search files"><div id="groups"></div><div class="bar" id="quick"><small id="shown" aria-live="polite"></small><button id="exceptions" aria-pressed="false">Intake flags</button></div><p hidden id="empty">No matching items. Change the filters or search.</p><div id="list"></div></div>
+<aside class="panel"><small>Perplexity &nbsp; / &nbsp; Local</small><h2 id="headline">Review this case</h2><div id="handoff"><p>Drag the button to Local chat and press Send. The task includes the local command and case ID. Media stays here.</p><button id="drag" class="primary" draggable="true">⠿ &nbsp; Drag to Perplexity ↗</button><details><summary>Show task</summary><pre id="task"></pre></details></div><div id="advice"></div><hr><details id="activity"><summary>Local activity</summary><div id="log"></div></details><hr><p>Human review required. Intake never renders or clears a delivery.</p></aside></div></section>
 <div hidden id="types"></div></main>
 <script>
 const $=id=>document.getElementById(id)
@@ -222,6 +241,21 @@ $('start').onclick=()=>work('Checking originals and preparing local previews…'
 })
 $('drag').ondragstart=e=>{e.dataTransfer.setData('text/plain',state.production_task);e.dataTransfer.effectAllowed='copy'}
 $('drag').onclick=()=>{$('task').parentNode.open=true}
+let formatFilter='',attentionOnly=false
+function filterRows(){
+ const query=$('search').value.trim().toLowerCase()
+ let shown=0,total=0
+ for(const row of $('list').children){
+  total++
+  row.hidden=!!((formatFilter&&row.dataset.fmt!==formatFilter)||(attentionOnly&&!row.hasAttribute('data-alert'))||!row.dataset.query.includes(query))
+  if(!row.hidden)shown++
+ }
+ $('shown').textContent=shown+' of '+total+' shown'
+ $('empty').hidden=shown>0
+ $('exceptions').setAttribute('aria-pressed',String(attentionOnly))
+}
+$('exceptions').onclick=()=>{attentionOnly=!attentionOnly;filterRows()}
+$('search').oninput=filterRows
 function render(s){
  $('desk').hidden=!Object.keys(s.assets).length
  if(s.demo)$('desk').textContent='Summit demo ↗'
@@ -231,25 +265,29 @@ function render(s){
  $('name').textContent=({inventory:'Media inventory',audio:'Audio report',documents:'Document review',delivery:'Delivery intake',compare:'Version intake'})[s.goal]||'Production intake'
  $('desk').textContent=s.demo?'Summit demo ↗':'Video dashboard ↗'
  $('current').hidden=false;$('types').hidden=true;$('case').textContent=s.id
- $('scope').textContent=s.goal==='inventory'?'Stream metadata only · No master assigned. Select a format to isolate clips.':s.goal==='compare'||s.goal==='delivery'?'Open Video dashboard for decoded picture checks and repair options. Keep originals connected.':''
+ $('scope').textContent=s.goal==='inventory'?'No master assigned. Intake flags cover file checks only. Picture QC is pending.':s.goal==='compare'||s.goal==='delivery'?'Open Video dashboard for decoded picture checks and repair options. Keep originals connected.':''
  const items=Object.entries(s.production)
  $('count').textContent=items.length+(items.length===1?' item':' items')
  $('summary').textContent=items.filter(([,v])=>v.status==='measured').length+' measured · '+items.filter(([,v])=>v.status==='failed').length+' failed · Expand a result for its scope.'
- $('list').replaceChildren();$('groups').replaceChildren()
+ $('groups').replaceChildren()
  const formats=new Map()
  for(let [id,v] of items){
   let f=fmt(v.result?.streams?.find(t=>t.codec_type==='video'))
   if(f)formats.set(f,(formats.get(f)||0)+1)
  }
+ const expanded=new Set(Array.from($('list').querySelectorAll('details[open]'),d=>d.parentElement.dataset.id))
+ if(!formats.has(formatFilter))formatFilter=''
  if(formats.size>1){
   $('summary').textContent+=' '+formats.size+' video formats. Select a format to filter.'
   for(let [f,n] of [['',items.length],...formats]){
-   let button=add($('groups'),'button',f?f+' × '+n:'All files');button.setAttribute('aria-pressed',String(!f))
-   button.onclick=()=>{for(let b of $('groups').children)b.setAttribute('aria-pressed',String(b===button));for(let r of $('list').children)r.hidden=!!f&&r.dataset.fmt!==f}
+   let button=add($('groups'),'button',f?f+' × '+n:'All files');button.setAttribute('aria-pressed',String(formatFilter===f))
+   button.onclick=()=>{for(let b of $('groups').children)b.setAttribute('aria-pressed',String(b===button));formatFilter=f;filterRows()}
   }
  }
+ $('list').replaceChildren()
  for(let [id,v] of items){
   let row=add($('list'),'div','','row'),bar=add(row,'div','','bar'),a=v.result||{}
+  row.dataset.id=id;row.dataset.status=v.status||'unchecked'
   row.dataset.fmt=fmt(a.streams?.find(t=>t.codec_type==='video'))
   add(bar,'small',[id,v.video,v.role].filter(Boolean).join(' / '))
   if(!v.status&&!s.production_advice){let b=add(bar,'button','Check locally');b.onclick=()=>work('Checking '+id,()=>action('production','inspect',id))}
@@ -259,13 +297,26 @@ function render(s){
   add(row,'div',parts.filter(Boolean).join(' · '),'detail')
   if(a.duration_delta_ms!==undefined)add(row,'div',a.duration_delta_ms+' ms vs master duration',a.duration_delta_ms?'warn':'muted')
   if(a.gap_count!==undefined)add(row,'div',a.gap_count+' numbering gaps',a.gap_count?'warn':'muted')
-  if(v.result){let d=add(row,'details','');add(d,'summary','Evidence · '+v.run);add(d,'pre',JSON.stringify(a,null,2))}
+  row.dataset.query=[id,v.video,v.role,v.name,...parts].join(' ').toLowerCase()
+  const leads=a.sound?.items?.length||0
+  if(leads)add(row,'div',leads+' audio leads · expand evidence to review','warn')
+  if(a.truncated)add(row,'div','Text excerpt only · check full document','warn')
+  if(a.expected!==undefined&&a.entries!==a.expected)add(row,'div','Unexpected LUT entry count','warn')
+  row.toggleAttribute('data-alert',!!(v.status!=='measured'||a.truncated||leads||a.gap_count||a.duration_delta_ms||a.meter_unavailable||(a.expected!==undefined&&a.entries!==a.expected)))
+  if(v.result){let d=add(row,'details','');d.open=expanded.has(id);add(d,'summary','Evidence · '+v.run);add(d,'pre',JSON.stringify(a,null,2))}
  }
+ $('stats').replaceChildren()
+ const alerts=$('list').querySelectorAll('[data-alert]').length
+ for(let [label,val] of [['Measured',items.filter(([,v])=>v.status==='measured').length+' / '+items.length],['Video formats',formats.size],['Audio files',items.filter(([,v])=>['audio','mix','music','effects','dialogue'].includes(v.role)).length],['Intake flags',alerts]]){
+  const card=add($('stats'),'div','');add(card,'small',label);add(card,'b',val)
+ }
+ $('exceptions').textContent='Intake flags · '+alerts
+ filterRows()
  if(s.snapshot)$('handoff').querySelector('p').textContent='Local measurements are saved. Drag the button into Local chat and press Send. Perplexity reviews the saved evidence.'
  $('task').textContent=s.production_task;$('handoff').hidden=!!s.production_advice
  $('headline').textContent=s.production_advice?'Needs review':'Review this case'
  $('advice').textContent=s.production_advice?.reason||''
- $('log').replaceChildren()
+ $('log').replaceChildren();if(s.errors?.length)$('activity').open=true
  for(let e of s.events.slice(-5).reverse())add($('log'),'div',e.event+' · '+(e.phase==='running'&&e!==s.events.at(-1)?'started':e.phase),e.phase==='error'?'warn':'')
  for(let e of s.errors||[])add($('log'),'div',e,'warn')
 }

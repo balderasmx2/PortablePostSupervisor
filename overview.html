@@ -62,9 +62,58 @@ dialog::backdrop{background:#020708cf}
 #start span{font-size:13px;color:var(--sub)}
 #start .primary{padding:10px 16px}
 @media(max-width:600px){#start span{width:100%}#start button{flex:1}}
+@media screen{
+body{background:radial-gradient(ellipse at 65% 0,#14242e,transparent 600px),#0a0f14;--teal:#89ead2;--line:#293946}
+main{max-width:1480px}header{padding:14px 0}header strong{display:flex;align-items:center;gap:10px}
+#start{margin:0}#start span{display:none}header nav{gap:6px}header a,header button{padding:8px 11px}
+#jump{background:#0b1117f5;z-index:6}#jump a{border-radius:5px}#jump a[aria-current]{background:#16332f}
+.hero h1{font-size:clamp(24px,2.4vw,35px);line-height:1.25;margin-top:4px}
+#decision{background:#35291d;border-color:#65452e;color:#ffca90;font-size:11px;letter-spacing:.08em}
+#stamp{font-size:13px}#label{font-size:11px}
+.metric,section{background:#121b23;border-radius:14px}.metric{position:relative;padding:14px 17px;overflow:hidden}
+.metric:before{content:'';position:absolute;left:0;top:16px;bottom:16px;width:3px;background:var(--tone,#91b7ed)}
+.metric small:first-child{color:var(--tone,#91b7ed);font-size:11px;letter-spacing:.1em}
+.metric small:last-child{font:13px system-ui;letter-spacing:0}.metric b{margin:3px 0;font-size:clamp(18px,2vw,28px)}
+.metric b span{font-size:.75em;color:#9bafbf;font-weight:500}
+#picker,#against{min-width:0;max-width:min(100%,300px);text-overflow:ellipsis}
+#local,#agent{margin:0 0 14px;background:linear-gradient(105deg,#152b2e,#101d24);border-color:#28514c}
+#agent{margin:0 0 14px}#agent h2{font-size:17px}#agent summary{color:var(--teal);cursor:pointer;font-size:13px}
+#notes{white-space:pre-wrap;line-height:1.65;color:#d1dce1}
+#viewer{padding:16px}#viewer h2{font-size:18px}#follow{max-height:586px;padding:0 16px 12px}
+#follow>.row{top:0;background:#121b23;padding:15px 0}
+#count{color:var(--gold)}#issues .issue{padding:14px 0}
+#issues b{font-weight:600;color:#edf3f6}#issues .issue[data-jump]{border-left:3px solid #fac182;padding-left:12px;background:linear-gradient(90deg,#30271e55,transparent)}
+#issues .issue[data-active]{background:#16312e;border-color:var(--teal)}
+#issues .issue button{background:#16292e}
+#issues .issue p{line-height:1.55;margin-bottom:0}
+#pairbar{margin:12px 0;gap:7px;font-size:12px;color:var(--sub)}
+#pairbar label{display:flex;gap:10px;align-items:center;min-width:0;flex:1}
+#pairbar select{max-width:min(290px,75%);padding:7px 10px}
+#mode{gap:2px;background:#0b1217;border-radius:8px;padding:3px}#mode button{border:0;background:transparent;padding:6px 11px;color:var(--sub)}
+#mode button[aria-pressed=true]{background:#28423f;color:var(--teal)}
+#views{position:relative;background:#080c10;overflow:hidden;border-radius:9px;margin-top:10px;isolation:isolate}
+#views:empty{display:none}#views figure{overflow:hidden}#views video{object-fit:contain}
+#views figcaption{position:absolute;bottom:10px;left:10px;background:#070d13df;padding:5px 9px;font-size:11px;border-radius:5px;color:white;z-index:2}
+#views figure+figure figcaption{left:auto;right:10px}
+#views.wipe{display:block}#views.wipe figure+figure{position:absolute;inset:0}
+#views.wipe figure+figure video{clip-path:inset(0 0 0 var(--wipe,50%))}
+#views.wipe:after{content:'‹ ›';font:bold 16px/32px system-ui;color:black;background:white;text-align:center;position:absolute;pointer-events:none;left:var(--wipe,50%);top:22%;transform:translate(-50%,-50%);width:32px;border-radius:50%;box-shadow:0 1px 8px #0007}
+#views.wipe:before{content:'';position:absolute;inset:0 auto 0 var(--wipe,50%);background:white;width:2px;transform:translateX(-1px);z-index:1;pointer-events:none}
+#views.wipe:after{z-index:2}#divider{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;z-index:3}
+#views:focus-within{outline:2px solid var(--teal)}
+#marks{height:12px;position:relative;margin:0 8px}#marks:empty{height:0}
+#marks button{position:absolute;top:1px;padding:0;width:9px;height:9px;border:0;background:var(--gold);transform:translateX(-50%) rotate(45deg);border-radius:2px}
+#marks button:hover{outline:2px solid white}#seek{margin:0}
+#previewNote{font-size:12px;margin:10px 0 0}
+#events p{padding:8px;font:12px/1.6 monospace;border-bottom:1px solid var(--line)}
+#delivery tbody tr:hover{background:#1a2a33}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--teal)}
+@media(max-width:920px){#follow{max-height:none}#follow>.row{position:static}header{gap:10px}.metric{padding:10px 12px}.metric small:last-child{font-size:11px}#start{gap:6px}#viewer .row{gap:7px}}
+@media(max-width:640px){#picker{width:100%}#pairbar label{flex-basis:100%}#views figcaption{font-size:10px;padding:3px;bottom:4px;left:4px}#views figure+figure figcaption{right:4px}#start button,#start .primary{padding:7px;font-size:11px}#start{flex-wrap:wrap}#start button{flex:auto}.hero>div{min-width:0}#controls button{padding:6px 9px}.metric small:first-child{letter-spacing:0}}
+}
 </style>
-<main><header><strong><em>◈</em> &nbsp; Portable / Post Supervisor</strong><nav><a href="./">Edit desk</a><a href="report" download>Audit ZIP ↓</a><button id="print">Print / PDF</button><button id="save">Save HTML ↓</button></nav></header>
-<div id="start" class="live"><a class="primary" style="padding:12px;border-radius:7px;color:#071513;background:#88e8d0;font-weight:bold" href="production#start">＋ New workflow</a><button id="videoImport" disabled>＋ Import video</button><button id="folderImport" disabled>Import folder</button><span>Production accepts video, audio stems, specs, scripts, timelines and images.</span></div>
+<main><header><strong><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#89ead2"/><path d="M8 15V9h7m6 0h7v6M8 21v6h7m6 0h7v-6m-15-3 4 4 7-9" stroke="#0b191e" stroke-width="2.4" fill="none"/></svg> Portable Post Supervisor</strong><div id="start" class="live"><a class="primary" style="padding:12px;border-radius:7px;color:#071513;background:#88e8d0;font-weight:bold" href="production#start">＋ New workflow</a><button id="videoImport" disabled>＋ Import video</button><button id="folderImport" disabled>Import folder</button><span>Production accepts video, audio stems, specs, scripts, timelines and images.</span></div>
+<nav><a href="./">Edit desk</a><a href="report" download>Audit ZIP ↓</a><button id="print">Print / PDF</button><button id="save">Save HTML ↓</button></nav></header>
 <dialog id="choose" class="live" aria-labelledby="chooseTitle">
 <div class="row"><h2 id="chooseTitle">Start a video review</h2><button id="cancel">Cancel</button></div>
 <p>Select your master. Add a reference, delivery sheet or script if you have one. Originals stay on your computer.</p>
@@ -75,12 +124,12 @@ dialog::backdrop{background:#020708cf}
 <nav id="jump"  aria-label="Case sections"><a href="#case">Overview</a><a href="#follow" id="followLink">Review</a><a id="qcJump" href="#qcPanel">QC</a><a href="#delivery">Delivery</a><a href="#trace">History</a><a href="#workspaces">All tools ↓</a></nav>
 <div id="err"  role="alert"></div><div class="hero row" id="case"><div><div id="label" class="tag">LOCAL WORKSPACE</div><h1 id="name">Loading case…</h1><p id="stamp"></p></div><div id="decision" class="warn tag">NO CLEARANCE</div></div>
 <div id="metrics" class="metrics"></div>
-<div class="grid"><section id="viewer" class="live"><div class="row"><h2>Picture review</h2><select id="picker" aria-label="Version"></select></div><div class="views" id="views"></div><input type="range" id="seek" aria-label="Frame" min="0" value="0"><div class="row" id="controls"><button id="prev" aria-label="Previous frame">−1</button><b id="frame"></b><button id="next" aria-label="Next frame">+1</button><button id="attention" hidden>Next flag →</button><small>Estimated frame · muted proxies</small></div><p id="previewNote"></p></section>
-<section id="follow"><div class="row"><h2>Editor follow-up</h2><small id="count"></small></div><div id="issues"></div></section></div>
+<div class="grid"><section id="viewer" class="live"><div class="row"><h2>Picture review</h2><select id="picker" aria-label="Version"></select></div><div class="row" id="pairbar"><label>Compare with <select id="against" aria-label="Comparison source"></select></label><nav id="mode"><button id="splitBtn" aria-pressed="false">Side by side</button><button id="wipeBtn" aria-pressed="true">Wipe</button></nav></div><div class="views" id="views"></div><div id="marks"></div><input type="range" id="seek" aria-label="Frame" min="0" value="0"><div class="row" id="controls"><button id="prev" aria-label="Previous frame">−1</button><b id="frame"></b><button id="next" aria-label="Next frame">+1</button><button id="attention" hidden>Next flag →</button><small>Estimated frame · muted proxies</small></div><p id="previewNote"></p></section>
+<section id="follow"><div class="row"><h2>Review queue</h2><small id="count"></small></div><div id="issues"></div></section></div>
 <section class="live" id="local"><div class="row"><div><h2>Perplexity Local</h2><p id="handoff"></p></div><button class="primary" draggable="true" id="drag" disabled>⠿ &nbsp; Drag to Perplexity ↗</button></div></section>
 <section id="qcPanel"><div class="row"><h2>QC findings</h2><small id="qcCount"></small></div><div id="qcList"></div></section>
 <section id="delivery"><div class="row"><h2>Delivery checks</h2><small id="versions"></small></div><div class="scroll"><table><thead><tr><th>Field</th><th>Target</th><th id="from">Before</th><th id="to">Current</th><th>Result</th></tr></thead><tbody id="fields"></tbody></table></div><p id="proof"></p></section>
-<section><h2>Executive summary</h2><p id="summary"></p><details class="live"><summary>Recorded agent note · unverified wording</summary><p id="notes"></p></details></section>
+<section id="agent"><div class="row"><h2 id="agentTitle">Review summary</h2><small id="agentStatus"></small></div><p id="summary"></p><details class="live"><summary>Read the recorded recommendation · verify against measurements</summary><p id="notes"></p></details></section>
 <h2 id="workspaces" class="spacer live">Workspaces</h2><div id="tools" class="tools"></div>
 <section id="trace"><div class="row"><h2>Execution history</h2><small>Newest first · local log</small></div><div id="events"></div></section>
 <p>For human review only. Measurements describe the recorded run. Verify source availability, sync and editorial intent before delivery.</p></main>
@@ -150,9 +199,46 @@ function seek(f){
  $('frame').textContent='F'+i
  for(const v of document.querySelectorAll('video'))if(v.readyState)v.currentTime=Math.min((i+.2)/Number(v.dataset.fps),v.duration-.001)
 }
-let request=0,flags=[],cursor=-1
+let request=0,flags=[],cursor=-1,wipe=true,position=50
+function showMode(){
+ const pair=$('views').querySelectorAll('video').length===2
+ $('mode').hidden=!pair
+ $('views').classList.toggle('wipe',pair&&wipe)
+ $('wipeBtn').setAttribute('aria-pressed',String(wipe))
+ $('splitBtn').setAttribute('aria-pressed',String(!wipe))
+ $('divider')?.remove()
+ if(pair&&wipe){
+  const input=el('input','');input.type='range';input.id='divider';input.value=position
+  input.setAttribute('aria-label','Move the comparison wipe')
+  input.oninput=()=>{position=input.value;$('views').style.setProperty('--wipe',position+'%')}
+  $('views').append(input);input.oninput()
+ }
+}
+$('wipeBtn').onclick=()=>{wipe=true;showMode()}
+$('splitBtn').onclick=()=>{wipe=false;showMode()}
+$('against').onchange=()=>preview($('against').value,version,+$('seek').value)
+function markFrames(){
+ $('marks').replaceChildren()
+ const max=Number($('seek').max)
+ if(!Number.isFinite(max)||max<=0)return
+ const seen=new Set()
+ for(const b of flags){
+  for(const f of (b.ranges.length?b.ranges:[Number(b.dataset.frame)])){
+  if(f>max||seen.has(f))continue
+  seen.add(f)
+  const pin=el('button','');pin.title=b.title.replace(/F[0-9]+$/,'F'+f);pin.setAttribute('aria-label',pin.title)
+  pin.style.left=(100*f/max)+'%';pin.onclick=()=>{cursor=flags.indexOf(b);preview(b.dataset.ref,version,f)};$('marks').append(pin)
+  }
+ }
+}
 async function preview(left,right,f=0){
  const token=++request
+ const region=pairs(s.assets[right])[left]?.regions?.find(r=>r.frame===f)
+ position=region?.box?Math.max(3,Math.min(97,Math.round((region.box[0]+region.box[2]/2)*100/320))):50
+ $('views').style.setProperty('--wipe',position+'%')
+ $('against').value=left
+ for(const b of flags)b.parentNode.toggleAttribute('data-active',b.dataset.ref===left&&(Number(b.dataset.frame)===f||b.ranges.includes(f)))
+
  for(const id of new Set([left,right])){
   const x=s.assets[id]
   if(x?.preview&&!x.fps){
@@ -166,39 +252,51 @@ async function preview(left,right,f=0){
  for(const id of ids){
   const x=s.assets[id],v=document.createElement('video'),fig=el('figure','')
   v.muted=true;v.dataset.fps=x.fps;v.preload='auto';v.src='proxy/'+encodeURIComponent(id)
-  v.onloadedmetadata=()=>{if(v.isConnected){$('seek').max=Math.min(+$('seek').max,Math.max(0,Math.ceil(v.duration*x.fps)-1));seek($('seek').value)}}
+  v.onloadedmetadata=()=>{if(v.isConnected){
+   max=Math.min(max,Math.max(0,Math.ceil(v.duration*x.fps)-1))
+   $('seek').max=max;seek($('seek').value);markFrames()
+  }}
   v.onerror=()=>{if(v.isConnected)$('previewNote').textContent='Proxy unavailable. Review original media.'}
-  fig.append(v,el('figcaption',id+' / '+x.name));$('views').append(fig);if(x.frames)max=Math.min(max,x.frames-1)
+  const caption=el('figcaption',id+' · '+(id===s.assets[right]?.parent?'Before':x.parent?'Candidate':id===right?'Selected':(s.demo&&id==='V02'||Object.values(s.production||{}).some(v=>v.role==='reference'&&v.video===id)||s.selected&&id==='V02')?'Reference':'Compare'))
+  caption.title=x.name
+  fig.append(v,caption);$('views').append(fig);if(x.frames)max=Math.min(max,x.frames-1)
  }
+ showMode()
  $('controls').hidden=!ids.length
- $('seek').hidden=!ids.length;$('seek').max=ids.length?max:0;seek(f)
- $('previewNote').textContent=ids.length<2&&left!==right?'Comparison incomplete. Check proxy availability and frame rate.':!ids.length?'No inspected proxy yet. Open the desk or start a Local investigation.':f>max?'Frame outside proxy. Inspect the original.':'Confirm on the original at full resolution.'
+ $('seek').hidden=!ids.length;$('seek').max=ids.length?Number.isFinite(max)?max:Math.max(100,f):0;seek(f);markFrames()
+ $('previewNote').textContent=ids.length===2&&Number(s.assets[left].fps)!==Number(s.assets[right].fps)?'Different frame rates. Comparing frame indices, not synchronized time.':ids.length<2&&left!==right?'Comparison incomplete. Check proxy availability and frame rate.':!ids.length?'No inspected proxy yet. Open the desk or start a Local investigation.':f>max?'Frame outside proxy. Inspect the original.':'Confirm on the original at full resolution.'
 }
 function render(){
  const x=s.assets[version],base=x.parent||version,a=s.assets[base],review=s.review,locked=!!review
  $('name').textContent=s.name;$('label').textContent=(s.demo?'TRAINING':'PROJECT')+'   /   '+s.id+'   /   '+version
  $('stamp').textContent=(base===version?'Source '+version:'Before '+base+'  →  After '+version)+' · '+x.name+' · '+s.status+(s.selected?' · '+[s.assets.V02?'Reference':'',s.docs.delivery?'Specs':'',s.docs.script?'Script':''].filter(Boolean).join(' + '):'')
- $('decision').textContent=(review?.decision||'Review pending').replaceAll('_',' ').toUpperCase()+' · NO CLEARANCE'
+ $('decision').textContent=(review?review.id+' · ':'')+(review?.decision||'Review pending').replaceAll('_',' ').toUpperCase()+' · NO CLEARANCE'
  $('picker').replaceChildren(...Object.keys(s.assets).map(id=>new Option(id+' / '+s.assets[id].name,id,false,id===version)))
+ const choices=Object.entries(s.assets).filter(([id,v])=>id===version||v.preview)
+ $('against').replaceChildren(...choices.map(([id,v])=>new Option(id===version?'Single view':id+' / '+v.name,id)))
+ $('pairbar').hidden=choices.length<2
  $('metrics').replaceChildren()
- function metric(title,fn,hint){const m=el('div','','metric'),before=fn(a),after=fn(x);m.append(el('small',title),el('b',(base===version?'':(before??'—')+' → ')+(after??'—')),el('small',hint));$('metrics').append(m)}
+ function metric(title,fn,hint){const m=el('div','','metric'),before=fn(a),after=fn(x);const value=el('b','');if(base!==version)value.append(el('span',(before??'—')+' → '));value.append(String(after??'—'))
+ if(after!=null&&['SPEC FAILURES','CADENCE DIPS','TRUE PEAK'].includes(title))m.style.setProperty('--tone',after>(title==='TRUE PEAK'?-1:0)?'var(--gold)':'var(--teal)')
+ m.append(el('small',title),value,el('small',hint));$('metrics').append(m)}
  metric('SPEC FAILURES',v=>v.checks?.length?v.checks.filter(c=>!c.ok).length:null,(x.checks?.length||0)+' fields measured')
  metric('CADENCE DIPS',v=>v.dips?.length,'Near-repeat screen')
  metric('LOUDNESS',v=>v.meter?.input_i,'Integrated LUFS')
  metric('TRUE PEAK',v=>v.meter?.input_tp,'dBTP · studio limit −1')
  flags=[];cursor=-1;$('issues').replaceChildren()
- function issue(title,note,ref,frame){
+ function issue(title,note,ref,frame,series=[]){
   const node=el('div','','issue')
-  if(ref&&s.assets[ref]?.preview&&x.preview&&Number.isInteger(frame)){const b=el('button','View F'+frame);flags.push(b);b.onclick=()=>{cursor=flags.indexOf(b);preview(ref,version,frame);$('viewer').scrollIntoView({block:'nearest'})};node.append(b)}
+  if(ref&&s.assets[ref]?.preview&&x.preview&&Number.isInteger(frame)){const b=el('button','View F'+frame);b.dataset.frame=frame;b.dataset.ref=ref;b.title=title+' · F'+frame;node.setAttribute('data-jump','');b.ranges=series.filter((f,i)=>Number.isInteger(f)&&(!i||series[i-1]+1!==f));flags.push(b);b.onclick=()=>{cursor=flags.indexOf(b);preview(ref,version,frame);$('viewer').scrollIntoView({block:'nearest'})};node.append(b)}
   node.append(el('b',title,'warn'),el('p',note));$('issues').append(node)
  }
  if(!x.checks?.length)issue('Delivery unverified','Inspect this version against the delivery sheet.')
- for(const flag of x.flags||[])issue(flag.title,flag.note,base,flag.frames?.[0])
- for(const [id,p] of Object.entries(pairs(x))){
+
+ for(const [id,p] of Object.entries(pairs(x)).sort((a,b)=>(b[1].red_blue_reversal?.length||0)-(a[1].red_blue_reversal?.length||0))){
   for(const [title,fs] of [['Red / blue difference',p.red_blue_reversal],['Timing exceptions',p.exceptions],['Region changes',p.regions?.map(y=>y.frame).filter(i=>!p.red_blue_reversal?.includes(i))]]){
-   if(fs?.length)issue(title+' vs '+id,range(fs)+' · Check against the reference. '+(p.comparison_run||''),id,fs[0])
+   if(fs?.length)issue(title+' vs '+id,range(fs)+' · Check against the reference. '+(p.comparison_run||''),id,fs[0],fs)
   }
  }
+ for(const flag of x.flags||[])issue(flag.title,flag.note,base,flag.frames?.[0],flag.frames||[])
  const voice=x.speech||a.speech
  if(voice?.unmatched?.length)issue('Unmatched voice-over script · '+(x.speech?version:base),voice.unmatched.join(' / ')+' · Listen to confirm. '+(voice.run||''))
  else if(s.docs.script&&!voice)issue('Script check pending','Verify dialogue against the registered script.')
@@ -248,6 +346,10 @@ function render(){
  const corrected=(x.checks||[]).filter(c=>base!==version&&c.ok&&old.get(c.field)?.ok===false).length
  const failures=(x.checks||[]).filter(c=>!c.ok).length
  $('summary').textContent=(x.checks?.length?version+' has '+failures+' failed delivery fields out of '+x.checks.length+'. '+(base!==version?corrected+' fields improved from '+base+'. ':''):'Delivery checks pending. ')+(a.meter?.input_tp>-1?base+' exceeded the separate studio peak limit. ':'')+(review?'Recorded decision for '+review.id+' · '+review.decision.replaceAll('_',' ')+'. ':'Recommendation pending. ')+'Resolve the editor follow-up items before release.'
+ $('agentTitle').textContent=review?'Recorded review · '+review.id:'Review summary'
+ $('agentStatus').textContent=review?'HUMAN DECISION REQUIRED':'AWAITING REVIEW'
+ $('agent').querySelector('details').hidden=!review
+ if(review)document.querySelector('.grid').after($('agent'))
  $('notes').textContent=review?review.id+' · '+review.reason:'Pending. No case recommendation recorded.'
  $('tools').replaceChildren()
  const last=Object.values(s.cutting||{}).at(-1)
@@ -256,7 +358,11 @@ function render(){
  $('events').replaceChildren()
  for(const e of [...s.events].reverse())$('events').append(el('p',[e.time,e.actor,e.event,e.phase,e.run].filter(Boolean).join(' · '),e.phase==='error'?'warn':''))
  const lead=Object.entries(pairs(x)).find(([ref,p])=>s.assets[ref]?.preview&&p.red_blue_reversal?.length)
- if(lead&&locked)preview(lead[0],version,lead[1].red_blue_reversal[0])
+ if(lead){
+  const start=lead[1].red_blue_reversal[0]
+  cursor=flags.findIndex(b=>b.dataset.ref===lead[0]&&Number(b.dataset.frame)===start)
+  preview(lead[0],version,start)
+ }
  else preview(base,version)
 }
 $('prev').onclick=()=>seek(+$('seek').value-1)
@@ -277,7 +383,7 @@ $('save').onclick=()=>{
  const copy=document.querySelector('main').cloneNode(true)
  copy.querySelectorAll('button,nav,.live,#err').forEach(n=>n.remove())
  copy.querySelectorAll('a').forEach(n=>n.removeAttribute('href'))
- const file=new Blob(['<!doctype html><meta charset="utf-8"><title>Executive report</title>',document.querySelector('style').outerHTML,'<style>#events{max-height:none}</style>',copy.outerHTML],{type:'text/html'})
+ const file=new Blob(['<!doctype html><meta charset="utf-8"><title>Executive report</title>',document.querySelector('style').outerHTML,'<style>#events,#follow{max-height:none}</style>',copy.outerHTML],{type:'text/html'})
  const link=document.createElement('a');link.download=s.id+'-'+version+'-executive.html';link.href=URL.createObjectURL(file);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
 }
 async function update(){
