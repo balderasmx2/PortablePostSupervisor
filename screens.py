@@ -133,7 +133,7 @@ def audio(p,fps,mouth):
     sample=16000
     pcm=np.frombuffer(qc.run(qc.FF+['-v','error','-i',p,'-map','0:a:0','-ar',str(sample),'-ac','1','-f','f32le','-']).stdout,'<f4')
     if len(pcm)<8000:raise ValueError('Audio shorter than 500 ms')
-    start=float(a.get('start_time',0))-float(next(s for s in streams if s['codec_type']=='video').get('start_time',0))
+    start=float(a.get('start_time',0))-float(next((s for s in streams if s['codec_type']=='video'),a).get('start_time',0))
     def frame(t):return max(0,int((t+start)*fps))
     items=[];modes=[]
     blocks=pcm[:len(pcm)//320*320].reshape(-1,320)

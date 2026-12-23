@@ -64,7 +64,7 @@ dialog::backdrop{background:#020708cf}
 @media(max-width:600px){#start span{width:100%}#start button{flex:1}}
 </style>
 <main><header><strong><em>◈</em> &nbsp; Portable / Post Supervisor</strong><nav><a href="./">Edit desk</a><a href="report" download>Audit ZIP ↓</a><button id="print">Print / PDF</button><button id="save">Save HTML ↓</button></nav></header>
-<div id="start" class="live"><button class="primary" id="videoImport" disabled>＋ Import video</button><button id="folderImport" disabled>Import folder</button><span>Start a new case · Your current work stays saved.</span></div>
+<div id="start" class="live"><a class="primary" style="padding:12px;border-radius:7px;color:#071513;background:#88e8d0;font-weight:bold" href="production">＋ Import production</a><button id="videoImport" disabled>＋ Import video</button><button id="folderImport" disabled>Import folder</button><span>Production accepts video, audio stems, specs, scripts, timelines and images.</span></div>
 <dialog id="choose" class="live" aria-labelledby="chooseTitle">
 <div class="row"><h2 id="chooseTitle">Start a video review</h2><button id="cancel">Cancel</button></div>
 <p>Select your master. Add a reference, delivery sheet or script if you have one. Originals stay on your computer.</p>
@@ -284,6 +284,7 @@ async function update(){
  try{
   const res=await fetch('state');if(!res.ok)throw Error()
   const t=await res.json(),next=t.id+':'+t.events.length+':'+t.status
+  if(t.production&&!Object.keys(t.assets).length){location.replace('production');return}
   if(s&&s.id!==t.id)throw Error()
   if(!healthy||key!==next){
    healthy=true;$('err').textContent=''

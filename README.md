@@ -4,6 +4,17 @@
 
 Portable Post Supervisor gives Perplexity Portable Computer Local a set of inspection and repair tools. The agent decides what to measure, whether to render a separate copy and what the editor needs to see. The operator keeps the originals and makes the final call.
 
+## Import a production
+
+Launch with `bash launch.sh`. In Overview select **Import production → Add files & folders**. The native picker uses the system Python 3 GTK 3 bindings on Linux. Drop local files there, choose **Review selection**, confirm the suggested roles, then **Create case**. Folder selection includes top-level files only. Each import starts a separate case. Select one master when including video. A reference is optional. Audio and documents can be checked on their own.
+
+Drag **Drag to Perplexity** to Local chat and send. The task carries the local command and case ID. Perplexity chooses groups of registered inputs to check and records an intake recommendation. **Check locally** runs one item as the editor. Open **Video dashboard** for full video QC and separate repair candidates. Review ZIP contains private results including document excerpts. Keep it local.
+
+- MOV, MP4, MKV, MXF and WebM receive a stream inventory. WAV, BWF, AIFF, MP3, FLAC, AAC and M4A receive a first-track screen up to 30 minutes, loudness when measurable, and a duration comparison when the master is measured. A shorter stem may be intentional. Matching duration does not establish sync.
+- Use searchable PDF or TXT for a delivery draft. Script inputs include TXT, PDF, DOCX, MD and FDX dialogue. Notes and brand documents provide text excerpts. CSV, TSV and XLSX expose text or cached values. No macros or formulas run. Screenshots use local English Tesseract. Confirm OCR, excerpt omissions and page context manually.
+- SRT/VTT text, AAF/ALE metadata, timeline registration for EDL/XML/FCPXML/OTIO, logo metadata, 3D CUBE entry counts and CDL values have distinct scopes. Numbered EXR, DPX, TIFF and PNG sequences are hashed and checked for numbering gaps only. Select up to 5,000 files, 120 grouped items and 24 videos. Unsupported files default to Skip.
+- Reproduce with `./go production-demo` or reopen with `./go production-desk CASE_ID`. Summit includes a 5.5 s music stem against a 6 s master. Expect a −500 ms duration difference. Use `./go CASE_ID production brief` for the local tool contract. Source files stay read-only. No automatic clearance.
+
 ## Contest demo
 
 On a provisioned Linux workstation with Perplexity Portable Computer Local, install the prerequisites below. Use a project folder without spaces.
